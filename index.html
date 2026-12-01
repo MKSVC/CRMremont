@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>CRM Сервис</title>
+  <style>
+    :root {
+      --bg: #f3f4f6; --card: #ffffff; --primary: #2563eb; --text: #1f2937;
+      --muted: #6b7280; --border: #e5e7eb; --green: #10b981; --orange: #f59e0b; --purple: #8b5cf6;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 70px; }
+    .header { background: var(--primary); color: #fff; padding: 14px 16px; font-size: 18px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+    .container { padding: 12px; max-width: 600px; margin: 0 auto; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    
+    .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    .menu-card { background: var(--card); padding: 20px; border-radius: 12px; text-align: center; font-weight: 600; font-size: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: pointer; border: 1px solid var(--border); }
+    
+    .card { background: var(--card); border-radius: 10px; padding: 12px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); border-left: 5px solid var(--primary); position: relative; }
+    .card.status-new { border-left-color: var(--primary); }
+    .card.status-visit { border-left-color: var(--green); }
+    .card.status-diag { border-left-color: var(--orange); }
+    .card.status-closed { border-left-color: #9ca3af; opacity: 0.65; }
+    
+    .card-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+    .card-sub { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; background: #e0e7ff; color: var(--primary); }
+    .badge.diag { background: #fef3c7; color: #b45309; }
+    .badge.visit { background: #d1fae5; color: #065f46; }
+    .badge.closed { background: #f3f4f6; color: #4b5563; }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; color: var(--muted); }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; background: #fff; }
+    .btn { display: inline-block; padding: 10px 14px; border-radius: 8px; border: none; font-weight: 600; font-size: 14px; cursor: pointer; text-align: center; text-decoration: none; }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; margin-top: 12px; font-size: 16px; padding: 12px; }
+    .btn-sm { padding: 6px 10px; font-size: 13px; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .chips { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .chip { padding: 6px 12px; background: #e5e7eb; border-radius: 16px; font-size: 13px; cursor: pointer; }
+    .chip.active { background: var(--primary); color: #fff; }
+
+    .action-bar { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+    .action-bar a { flex: 1; text-align: center; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; color: #fff; }
+    .bg-call { background: #10b981; }
+    .bg-wa { background: #25D366; }
+    .bg-tg { background: #0088cc; }
+    .bg-nav { background: #f59e0b; }
+
+    .item-row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; background: #f9fafb; padding: 6px; border-radius: 8px; border: 1px solid var(--border); }
+    .outsource-tag { background: var(--purple); color: #fff; font-size: 11px; padding: 2px 5px; border-radius: 4px; font-weight: bold; }
+    
+    .cal-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .cal-tabs button { flex: 1; }
+    .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .month-cell { background: #fff; padding: 8px 2px; border-radius: 6px; font-size: 13px; border: 1px solid var(--border); min-height: 48px; }
+    .month-cell.has-orders { border-color: var(--primary); font-weight: bold; background: #eff6ff; }
+    
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0; z-index: 20; }
+    .nav-item { text-align: center; font-size: 12px; color: var(--muted); cursor: pointer; flex: 1; }
+    .nav-item.active { color: var(--primary); font-weight: 700; }
+    #loader { position: fixed; inset: 0; background: rgba(255,255,255,0.8); display: flex; justify-content: center; align-items: center; z-index: 100; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<div id="loader">Загрузка данных...</div>
+
+<div class="header">
+  <span id="headerTitle">CRM Мастера</span>
+  <button class="btn btn-sm" style="background:#fff; color:var(--primary);" onclick="openOrderForm()">+ Заявка</button>
+</div>
+
+<div class="container">
+  <!-- 1. ГЛАВНОЕ МЕНЮ -->
+  <div id="scr-home" class="screen active">
+    <div class="card" style="border-left-color: var(--green);">
+      <div class="card-title">Сегодня выездов: <span id="todayCount">0</span></div>
+      <div class="card-sub">Без даты выезда: <span id="unassignedCount">0</span></div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card" onclick="nav('orders')">📋 Все заявки</div>
+      <div class="menu-card" onclick="nav('calendar')">📅 Календарь</div>
+      <div class="menu-card" onclick="nav('search')">🔍 Поиск</div>
+      <div class="menu-card" onclick="openOrderForm()">➕ Новая заявка</div>
+    </div>
+  </div>
+
+  <!-- 2. СПИСОК ЗАЯВОК -->
+  <div id="scr-orders" class="screen">
+    <div id="ordersList"></div>
+  </div>
+
+  <!-- 3. КАЛЕНДАРЬ -->
+  <div id="scr-calendar" class="screen">
+    <div class="cal-tabs">
+      <button class="btn btn-primary" id="btnWeek" onclick="setCalMode('week')">Неделя</button>
+      <button class="btn btn-outline" id="btnMonth" onclick="setCalMode('month')">Месяц</button>
+    </div>
+    <div id="calendarView"></div>
+    <h4 style="margin: 18px 0 8px;">⏳ Без назначенного выезда / Ждут ЗЧ</h4>
+    <div id="unassignedList"></div>
+  </div>
+
+  <!-- 4. ПОИСК -->
+  <div id="scr-search" class="screen">
+    <input type="text" id="searchInput" placeholder="Имя, телефон, прибор, запчасть, адрес..." oninput="renderSearch()">
+    <div id="searchResults" style="margin-top: 12px;"></div>
+  </div>
+
+  <!-- 5. КАРТОЧКА ЗАЯВКИ -->
+  <div id="scr-form" class="screen">
+    <button class="btn btn-outline btn-sm" onclick="nav('orders')">← Назад</button>
+    <input type="hidden" id="f_order_id">
+    <input type="hidden" id="f_client_id">
+
+    <div class="card" style="margin-top:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Клиент</strong>
+        <button class="btn btn-sm btn-outline" id="btnClientHistory" style="display:none;" onclick="openClientHistory()">История клиента</button>
+      </div>
+      <label>Имя клиента</label>
+      <input type="text" id="f_name" placeholder="Иван" oninput="autoFillClient()">
+      <label>Телефон</label>
+      <input type="tel" id="f_phone" placeholder="+79991234567" oninput="autoFillClient(); updateContactLinks();">
+      <div class="action-bar" id="contactLinks" style="display:none;">
+        <a id="lnkCall" class="bg-call" href="#">📞 Позвонить</a>
+        <a id="lnkWa" class="bg-wa" target="_blank" href="#">WhatsApp</a>
+        <a id="lnkTg" class="bg-tg" target="_blank" href="#">Telegram</a>
+      </div>
+      <label>Адрес</label>
+      <input type="text" id="f_address" placeholder="ул. Ленина, д. 10" oninput="updateContactLinks()">
+      <div class="action-bar" id="navLinkWrap" style="display:none;">
+        <a id="lnkNav" class="bg-nav" target="_blank" href="#">🧭 Открыть в Навигаторе</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Заявка и Выезд</strong>
+      <label>Прибор / Устройство</label>
+      <input type="text" id="f_device" placeholder="Стиральная машина LG">
+      
+      <label>Статус</label>
+      <select id="f_status" onchange="handleStatusChange()">
+        <option value="Новая">Новая (без выезда)</option>
+        <option value="Назначен выезд">Назначен выезд</option>
+        <option value="Ждет ЗЧ">После диагностики / Ждет ЗЧ</option>
+        <option value="Закрыта">Закрыта</option>
+      </select>
+
+      <label>Дата выезда</label>
+      <input type="date" id="f_date" onchange="if(this.value) document.getElementById('f_status').value='Назначен выезд'">
+      
+      <label>Время выезда (или выберите вариант)</label>
+      <input type="text" id="f_time" placeholder="Например: 14:30 или Вечер">
+      <div class="chips">
+        <span class="chip" onclick="setTimeChip('Утро')">Утро</span>
+        <span class="chip" onclick="setTimeChip('В районе обеда')">В районе обеда</span>
+        <span class="chip" onclick="setTimeChip('Вечер')">Вечер</span>
+      </div>
+
+      <label>Комментарий / Диагностика</label>
+      <textarea id="f_comment" rows="3" placeholder="Что сломалось, какие запчасти нужны..."></textarea>
+    </div>
+
+    <div class="card">
+      <strong>Работы и Запчасти (для клиента)</strong>
+      <div style="display:flex; gap:6px; margin: 8px 0;">
+        <input type="text" id="catSearch" list="catalogDatalist" placeholder="Выберите из базы или впишите новое...">
+        <datalist id="catalogDatalist"></datalist>
+        <button class="btn btn-primary" style="width:auto; margin:0;" onclick="addItemFromInput()">+</button>
+      </div>
+      <div id="itemsContainer"></div>
+      <div style="text-align:right; font-weight:700; font-size:16px; margin-top:8px;">
+        Итого клиенту: <span id="totalClientDisplay">0</span> ₽
+      </div>
+    </div>
+
+    <div class="card" style="border-left-color: var(--purple);">
+      <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; color:var(--text);">
+        <input type="checkbox" id="toggleOutsource" style="width:auto;" onchange="document.getElementById('outsourceBlock').style.display = this.checked ? 'block' : 'none'">
+        <span>Есть аутсорс (пайка плат, пошив и т.д.)</span>
+      </label>
+      <div id="outsourceBlock" style="display:none; margin-top:10px; border-top:1px solid var(--border); padding-top:8px;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Добавьте услугу подрядчика. Она попадет в вашу бухгалтерию и промаркируется знаком <b>[А]</b> в смете клиента.</div>
+        <input type="text" id="outName" placeholder="Что отдавали (напр. Ремонт модуля)">
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          <input type="number" id="outCost" placeholder="Ваш расход (₽)">
+          <input type="number" id="outClientPrice" placeholder="Цена клиенту (₽)">
+        </div>
+        <button class="btn btn-outline btn-sm" style="width:100%; margin-top:6px;" onclick="addOutsourceItem()">+ Добавить аутсорс в заявку</button>
+        <div style="margin-top:8px; font-size:13px;">
+          Расход на аутсорс: <b id="totalOutsourceDisplay">0</b> ₽ | Чистыми: <b id="netProfitDisplay">0</b> ₽
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="submitOrder()">💾 Сохранить заявку</button>
+  </div>
+
+  <!-- 6. ИСТОРИЯ КЛИЕНТА -->
+  <div id="scr-client" class="screen">
+    <button class="btn btn-outline btn-sm" onclick="nav('form')">← К заявке</button>
+    <h3 id="clientHistName"></h3>
+    <div id="clientHistList"></div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <div class="nav-item active" id="nav-home" onclick="nav('home')">🏠 Главная</div>
+  <div class="nav-item" id="nav-orders" onclick="nav('orders')">📋 Заявки</div>
+  <div class="nav-item" id="nav-calendar" onclick="nav('calendar')">📅 Календарь</div>
+  <div class="nav-item" id="nav-search" onclick="nav('search')">🔍 Поиск</div>
+</div>
+
+<script>
+  let DB = { clients: [], orders: [], items: [], catalog: [] };
+  let currentItems = [];
+  let calMode = 'week';
+
+  window.onload = () => loadData();
+
+  function getLocalISODate(dateObj = new Date()) {
+    const offset = dateObj.getTimezoneOffset() * 60000;
+    return new Date(dateObj.getTime() - offset).toISOString().split('T')[0];
+  }
+
+  function loadData() {
+    document.getElementById('loader').style.display = 'flex';
+    google.script.run.withSuccessHandler(data => {
+      DB = data;
+      document.getElementById('loader').style.display = 'none';
+      refreshAllViews();
+    }).getAllData();
+  }
+
+  function nav(screen) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('scr-' + screen).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const navEl = document.getElementById('nav-' + screen);
+    if (navEl) navEl.classList.add('active');
+    refreshAllViews();
+  }
+
+  function refreshAllViews() {
+    renderHome();
+    renderOrders();
+    renderCalendar();
+    renderCatalogDatalist();
+  }
+
+  function getClient(id) {
+    return DB.clients.find(c => String(c.id) === String(id)) || { name: 'Неизвестно', phone: '', address: '' };
+  }
+
+  function renderHome() {
+    const today = getLocalISODate();
+    const todayOrders = DB.orders.filter(o => o.visit_date === today && o.status !== 'Закрыта');
+    const unassigned = DB.orders.filter(o => !o.visit_date && o.status !== 'Закрыта');
+    document.getElementById('todayCount').innerText = todayOrders.length;
+    document.getElementById('unassignedCount').innerText = unassigned.length;
+  }
+
+  function renderOrders() {
+    const active = DB.orders.filter(o => o.status !== 'Закрыта').reverse();
+    const closed = DB.orders.filter(o => o.status === 'Закрыта').reverse();
+    const container = document.getElementById('ordersList');
+    container.innerHTML = '';
+
+    active.forEach(o => container.innerHTML += orderCardHTML(o));
+    if (closed.length) {
+      container.innerHTML += `<h4 style="color:var(--muted); margin:16px 0 8px;">Закрытые заявки</h4>`;
+      closed.forEach(o => container.innerHTML += orderCardHTML(o));
+    }
+  }
+
+  function orderCardHTML(o) {
+    const c = getClient(o.client_id);
+    let stClass = 'status-new', badgeClass = '';
+    if (o.status === 'Назначен выезд') { stClass = 'status-visit'; badgeClass = 'visit'; }
+    if (o.status === 'Ждет ЗЧ') { stClass = 'status-diag'; badgeClass = 'diag'; }
+    if (o.status === 'Закрыта') { stClass = 'status-closed'; badgeClass = 'closed'; }
+
+    return `
+      <div class="card ${stClass}" onclick="openOrderForm('${o.id}')">
+        <div style="display:flex; justify-content:space-between;">
+          <div class="card-title">${c.name} — ${o.device}</div>
+          <span class="badge ${badgeClass}">${o.status}</span>
+        </div>
+        <div class="card-sub">📍 ${o.address || c.address}</div>
+        ${o.visit_date ? `<div class="card-sub">🗓 ${o.visit_date} ${o.visit_time}</div>` : ''}
+      </div>`;
+  }
+
+  function setCalMode(mode) {
+    calMode = mode;
+    document.getElementById('btnWeek').className = mode === 'week' ? 'btn btn-primary' : 'btn btn-outline';
+    document.getElementById('btnMonth').className = mode === 'month' ? 'btn btn-primary' : 'btn btn-outline';
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    const view = document.getElementById('calendarView');
+    view.innerHTML = '';
+
+    if (calMode === 'week') {
+      for (let i = 0; i < 7; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() + i);
+        const dateStr = getLocalISODate(d);
+        const dayName = d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' });
+        const dayOrders = DB.orders.filter(o => o.visit_date === dateStr);
+
+        let html = `<div style="margin-bottom:12px;"><strong>${dayName}</strong>`;
+        if (dayOrders.length === 0) {
+          html += `<div style="font-size:13px; color:var(--muted); padding:4px 0;">Нет выездов</div>`;
+        } else {
+          dayOrders.forEach(o => {
+            const c = getClient(o.client_id);
+            const isClosed = o.status === 'Закрыта';
+            const navUrl = `https://yandex.ru/maps/?text=${encodeURIComponent(o.address || c.address)}`;
+            html += `
+              <div class="card ${isClosed ? 'status-closed' : 'status-visit'}" style="margin-top:6px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div onclick="openOrderForm('${o.id}')" style="flex:1; cursor:pointer;">
+                    <b>${o.visit_time || 'Время не указ.'}</b> | ${o.device} (${c.name})
+                  </div>
+                  <a href="tel:${c.phone}" style="font-size:20px; text-decoration:none; padding:0 6px;">📞</a>
+                </div>
+                <div style="margin-top:4px; font-size:13px;">
+                  <a href="${navUrl}" target="_blank" style="color:var(--primary); text-decoration:none;">🧭 ${o.address || c.address}</a>
+                </div>
+              </div>`;
+          });
+        }
+        html += `</div>`;
+        view.innerHTML += html;
+      }
+    } else {
+      const now = new Date();
+      const year = now.getFullYear(), month = now.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      let grid = `<div class="month-grid">`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const count = DB.orders.filter(o => o.visit_date === dateStr && o.status !== 'Закрыта').length;
+        grid += `<div class="month-cell ${count ? 'has-orders' : ''}">${day}<br>${count ? '🔧'+count : ''}</div>`;
+      }
+      grid += `</div>`;
+      view.innerHTML = grid;
+    }
+
+    const unassigned = DB.orders.filter(o => !o.visit_date && o.status !== 'Закрыта');
+    const unList = document.getElementById('unassignedList');
+    unList.innerHTML = unassigned.length ? '' : '<div style="color:var(--muted); font-size:13px;">Все активные заявки распределены</div>';
+    unassigned.forEach(o => unList.innerHTML += orderCardHTML(o));
+  }
+
+  function renderSearch() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    const res = document.getElementById('searchResults');
+    res.innerHTML = '';
+    if (!q) return;
+
+    const matched = DB.orders.filter(o => {
+      const c = getClient(o.client_id);
+      const orderItems = DB.items.filter(i => String(i.order_id) === String(o.id)).map(i => i.name).join(' ');
+      const blob = `${c.name} ${c.phone} ${o.address} ${o.device} ${o.comment} ${orderItems}`.toLowerCase();
+      return blob.includes(q);
+    });
+
+    matched.forEach(o => res.innerHTML += orderCardHTML(o));
+  }
+
+  function autoFillClient() {
+    if (document.getElementById('f_client_id').value) return;
+    const phoneDigits = document.getElementById('f_phone').value.replace(/\D/g, '');
+    if (phoneDigits.length >= 6) {
+      const found = DB.clients.find(c => String(c.phone).replace(/\D/g, '').includes(phoneDigits));
+      if (found) {
+        document.getElementById('f_client_id').value = found.id;
+        if (!document.getElementById('f_name').value) document.getElementById('f_name').value = found.name;
+        if (!document.getElementById('f_address').value) document.getElementById('f_address').value = found.address;
+        document.getElementById('btnClientHistory').style.display = 'inline-block';
+        updateContactLinks();
+      }
+    }
+  }
+
+  function openOrderForm(orderId = null) {
+    nav('form');
+    currentItems = [];
+    document.getElementById('toggleOutsource').checked = false;
+    document.getElementById('outsourceBlock').style.display = 'none';
+
+    if (!orderId) {
+      document.getElementById('f_order_id').value = '';
+      document.getElementById('f_client_id').value = '';
+      document.getElementById('f_name').value = '';
+      document.getElementById('f_phone').value = '';
+      document.getElementById('f_address').value = '';
+      document.getElementById('f_device').value = '';
+      document.getElementById('f_status').value = 'Новая';
+      document.getElementById('f_date').value = '';
+      document.getElementById('f_time').value = '';
+      document.getElementById('f_comment').value = '';
+      document.getElementById('btnClientHistory').style.display = 'none';
+    } else {
+      const o = DB.orders.find(x => String(x.id) === String(orderId));
+      const c = getClient(o.client_id);
+      document.getElementById('f_order_id').value = o.id;
+      document.getElementById('f_client_id').value = c.id;
+      document.getElementById('f_name').value = c.name;
+      document.getElementById('f_phone').value = c.phone;
+      document.getElementById('f_address').value = o.address || c.address;
+      document.getElementById('f_device').value = o.device;
+      document.getElementById('f_status').value = o.status;
+      document.getElementById('f_date').value = o.visit_date;
+      document.getElementById('f_time').value = o.visit_time;
+      document.getElementById('f_comment').value = o.comment;
+      document.getElementById('btnClientHistory').style.display = 'inline-block';
+
+      currentItems = DB.items.filter(i => String(i.order_id) === String(o.id)).map(i => ({
+        catalog_id: i.catalog_id,
+        name: i.name,
+        price: Number(i.price),
+        is_outsource: String(i.is_outsource) === 'TRUE',
+        outsource_cost: Number(i.outsource_cost) || 0
+      }));
+
+      if (currentItems.some(i => i.is_outsource)) {
+        document.getElementById('toggleOutsource').checked = true;
+        document.getElementById('outsourceBlock').style.display = 'block';
+      }
+    }
+    updateContactLinks();
+    renderItems();
+  }
+
+  function handleStatusChange() {
+    const st = document.getElementById('f_status').value;
+    if (st === 'Ждет ЗЧ') {
+      document.getElementById('f_date').value = '';
+      document.getElementById('f_time').value = '';
+    }
+  }
+
+  function setTimeChip(val) {
+    document.getElementById('f_time').value = val;
+  }
+
+  function updateContactLinks() {
+    const phone = document.getElementById('f_phone').value.replace(/[^0-9+]/g, '');
+    const cleanPhone = phone.replace('+', '');
+    const addr = document.getElementById('f_address').value;
+
+    if (phone.length >= 5) {
+      document.getElementById('contactLinks').style.display = 'flex';
+      document.getElementById('lnkCall').href = `tel:${phone}`;
+      document.getElementById('lnkWa').href = `https://wa.me/${cleanPhone}`;
+      document.getElementById('lnkTg').href = `https://t.me/+${cleanPhone}`;
+    } else {
+      document.getElementById('contactLinks').style.display = 'none';
+    }
+
+    if (addr.length > 3) {
+      document.getElementById('navLinkWrap').style.display = 'flex';
+      document.getElementById('lnkNav').href = `https://yandex.ru/maps/?text=${encodeURIComponent(addr)}`;
+    } else {
+      document.getElementById('navLinkWrap').style.display = 'none';
+    }
+  }
+
+  function renderCatalogDatalist() {
+    const dl = document.getElementById('catalogDatalist');
+    dl.innerHTML = '';
+    DB.catalog.forEach(c => {
+      dl.innerHTML += `<option value="${c.name}">${c.price} ₽</option>`;
+    });
+  }
+
+  function addItemFromInput() {
+    const name = document.getElementById('catSearch').value.trim();
+    if (!name) return;
+    const found = DB.catalog.find(c => c.name.toLowerCase() === name.toLowerCase());
+    currentItems.push({
+      catalog_id: found ? found.id : '',
+      name: found ? found.name : name,
+      price: found ? Number(found.price) : 0,
+      is_outsource: false,
+      outsource_cost: 0
+    });
+    document.getElementById('catSearch').value = '';
+    renderItems();
+  }
+
+  function addOutsourceItem() {
+    const name = document.getElementById('outName').value.trim();
+    const cost = Number(document.getElementById('outCost').value) || 0;
+    const price = Number(document.getElementById('outClientPrice').value) || 0;
+    if (!name) return;
+
+    currentItems.push({
+      catalog_id: '',
+      name: name,
+      price: price,
+      is_outsource: true,
+      outsource_cost: cost
+    });
+    document.getElementById('outName').value = '';
+    document.getElementById('outCost').value = '';
+    document.getElementById('outClientPrice').value = '';
+    renderItems();
+  }
+
+  function renderItems() {
+    const cont = document.getElementById('itemsContainer');
+    cont.innerHTML = '';
+    let totalClient = 0, totalOut = 0;
+
+    currentItems.forEach((item, idx) => {
+      totalClient += Number(item.price) || 0;
+      if (item.is_outsource) totalOut += Number(item.outsource_cost) || 0;
+
+      cont.innerHTML += `
+        <div class="item-row">
+          <div style="flex:1; font-size:14px;">
+            ${item.is_outsource ? '<span class="outsource-tag">[А]</span> ' : ''}${item.name}
+          </div>
+          <input type="number" style="width:90px; padding:6px;" value="${item.price}" onchange="currentItems[${idx}].price=Number(this.value); renderItems();">
+          <button class="btn btn-sm" style="color:red; background:none;" onclick="currentItems.splice(${idx},1); renderItems();">✕</button>
+        </div>`;
+    });
+
+    document.getElementById('totalClientDisplay').innerText = totalClient;
+    document.getElementById('totalOutsourceDisplay').innerText = totalOut;
+    document.getElementById('netProfitDisplay').innerText = totalClient - totalOut;
+  }
+
+  function openClientHistory() {
+    const cid = document.getElementById('f_client_id').value;
+    const c = getClient(cid);
+    nav('client');
+    document.getElementById('clientHistName').innerText = `История: ${c.name} (${c.phone})`;
+    const list = document.getElementById('clientHistList');
+    list.innerHTML = '';
+    DB.orders.filter(o => String(o.client_id) === String(cid)).forEach(o => {
+      list.innerHTML += orderCardHTML(o);
+    });
+  }
+
+  function submitOrder() {
+    const totalClient = currentItems.reduce((s, i) => s + (Number(i.price) || 0), 0);
+    const totalOut = currentItems.reduce((s, i) => s + (i.is_outsource ? (Number(i.outsource_cost) || 0) : 0), 0);
+
+    const payload = {
+      client: {
+        id: document.getElementById('f_client_id').value,
+        name: document.getElementById('f_name').value,
+        phone: document.getElementById('f_phone').value,
+        address: document.getElementById('f_address').value
+      },
+      order: {
+        id: document.getElementById('f_order_id').value,
+        device: document.getElementById('f_device').value,
+        address: document.getElementById('f_address').value,
+        status: document.getElementById('f_status').value,
+        visit_date: document.getElementById('f_date').value,
+        visit_time: document.getElementById('f_time').value,
+        comment: document.getElementById('f_comment').value,
+        total_client: totalClient,
+        total_outsource: totalOut
+      },
+      items: currentItems
+    };
+
+    document.getElementById('loader').style.display = 'flex';
+    google.script.run.withSuccessHandler(data => {
+      DB = data;
+      document.getElementById('loader').style.display = 'none';
+      nav('orders');
+    }).saveOrder(payload);
+  }
+</script>
+</body>
+</html>
