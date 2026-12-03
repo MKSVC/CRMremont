@@ -462,7 +462,7 @@ function openOrderForm(oid) {
   renderItems();
 }
 
-function addWorkItem() {
+  function addWorkItem() {
   var name = document.getElementById('workSearch').value.trim();
   if (!name) return;
   var found = null;
@@ -479,6 +479,20 @@ function addPartItem() {
   for (var i = 0; i < DB.catalog.length; i++) if (String(DB.catalog[i].name).toLowerCase() === name.toLowerCase()) found = DB.catalog[i];
   currentItems.push({catalog_id:found?found.id:'',name:found?found.name:name,type:'part',qty:1,price:found?Number(found.price):0,is_outsource:false,cost:0});
   document.getElementById('partSearch').value = '';
+  renderItems();
+}
+
+function addPurchasedPart() {
+  var name = document.getElementById('buyPartName').value.trim();
+  if (!name) return;
+  var qty = Number(document.getElementById('buyPartQty').value) || 1;
+  var cost = Number(document.getElementById('buyPartCost').value) || 0;
+  var price = Number(document.getElementById('buyPartPrice').value) || 0;
+  currentItems.push({catalog_id:'',name:name,type:'part',qty:qty,price:price,is_outsource:false,cost:cost});
+  document.getElementById('buyPartName').value = '';
+  document.getElementById('buyPartQty').value = '1';
+  document.getElementById('buyPartCost').value = '';
+  document.getElementById('buyPartPrice').value = '';
   renderItems();
 }
 
@@ -510,8 +524,9 @@ function renderItems() {
       partsCost += cost * qty;
       var row = el('div', 'item-row');
       var top = el('div', 'item-top');
-      top.appendChild(el('span', '', it.name + ' = ' + sum + ' р.'));
+      top.appendChild(el('span', '', it.name + ' (' + qty + ' шт. × ' + price + ' р.) = ' + sum + ' р.'));
       var del = el('button', 'btn btn-sm', 'X');
+      del.type = 'button';
       del.style.color = 'red';
       del.style.background = 'none';
       del.onclick = (function(idx){ return function(){ currentItems.splice(idx, 1); renderItems(); }; })(i);
@@ -537,7 +552,7 @@ function renderItems() {
       var wRow = el('div', 'item-row');
       var wTop = el('div', 'item-top');
       var lbl = el('div');
-      if (it.is_outsource) lbl.appendChild(el('span', 'outsource-tag', '[A]'));
+      if (it.is_outsource) lbl.appendChild(el('span', 'outsource-tag', '[А]'));
       lbl.appendChild(document.createTextNode(it.name));
       wTop.appendChild(lbl);
 
@@ -547,7 +562,7 @@ function renderItems() {
       rCtrl.style.gap = '4px';
       var wInp = el('input'); wInp.type = 'number'; wInp.value = price; wInp.style.width = '85px'; wInp.style.padding = '6px';
       wInp.onchange = (function(idx){ return function(){ currentItems[idx].price = Number(this.value) || 0; renderItems(); }; })(i);
-      var wDel = el('button', 'btn btn-sm', 'X'); wDel.style.color = 'red'; wDel.style.background = 'none';
+      var wDel = el('button', 'btn btn-sm', 'X'); wDel.type = 'button'; wDel.style.color = 'red'; wDel.style.background = 'none';
       wDel.onclick = (function(idx){ return function(){ currentItems.splice(idx, 1); renderItems(); }; })(i);
       rCtrl.appendChild(wInp);
       rCtrl.appendChild(wDel);
@@ -608,7 +623,6 @@ function submitOrder() {
   document.getElementById('loaderText').textContent = 'Сохранение в Yandex Cloud...';
   fetch(url, {
     method: 'POST',
-    headers: {'Content-Type': 'application/json'},
     body: JSON.stringify(payload)
   })
     .then(function(r) { return r.json(); })
@@ -620,7 +634,7 @@ function submitOrder() {
     })
     .catch(function(e) {
       document.getElementById('loaderText').textContent = 'Ошибка сохранения: ' + e.message;
-      setTimeout(function(){ document.getElementById('loader').style.display = 'none'; }, 3000);
+      setTimeout(function(){ document.getElementById('loader').style.display = 'none'; }, 3500);
     });
 }
 </script>
