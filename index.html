@@ -397,8 +397,9 @@ function onPhoneInput() {
 
 function updateContactLinks() {
   var ph = document.getElementById('f_phone').value.replace(/[^0-9+]/g, '');
-  var cl = ph.replace('+', '');
-  var ad = document.getElementById('f_address').value;
+  var cl = ph.replace(/^\+/, '');
+  if (cl.length === 11 && cl[0] === '8') cl = '7' + cl.slice(1);
+  var ad = document.getElementById('f_address').value.trim();
   document.getElementById('contactLinks').style.display = ph.length >= 5 ? 'flex' : 'none';
   if (ph.length >= 5) {
     document.getElementById('lnkCall').href = 'tel:' + ph;
@@ -406,7 +407,9 @@ function updateContactLinks() {
     document.getElementById('lnkTg').href = 'https://t.me+' + cl;
   }
   document.getElementById('navLinkWrap').style.display = ad.length > 3 ? 'flex' : 'none';
-  if (ad.length > 3) document.getElementById('lnkNav').href = 'https://2gis.ru' + encodeURIComponent(ad);
+  if (ad.length > 3) {
+    document.getElementById('lnkNav').href = 'https://2gis.ru' + encodeURIComponent(ad);
+  }
 }
 
 function openOrderForm(oid) {
