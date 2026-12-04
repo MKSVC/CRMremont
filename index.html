@@ -5,41 +5,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>SVC</title>
 <style>
-:root{--bg:#f3f4f6;--card:#fff;--primary:#2563eb;--text:#1f2937;--muted:#6b7280;--border:#e5e7eb;--green:#10b981;--orange:#f59e0b;--purple:#8b5cf6}
+:root{--bg:#f3f4f6;--card:#fff;--primary:#2563eb;--text:#1f2937;--muted:#6b7280;--border:#e5e7eb;--green:#10b981;--red:#ef4444;--orange:#f59e0b;--purple:#8b5cf6}
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 body{margin:0;background:var(--bg);color:var(--text);padding-bottom:75px}
-.header{background:var(--primary);color:#fff;padding:14px 16px;font-size:18px;font-weight:700;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.header{background:var(--primary);color:#fff;padding:12px 16px;font-size:18px;font-weight:700;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
 .container{padding:12px;max-width:600px;margin:0 auto}
 .screen{display:none}.screen.active{display:block}
-.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
-.menu-card{background:var(--card);padding:20px;border-radius:12px;text-align:center;font-weight:700;font-size:16px;cursor:pointer;border:1px solid var(--border)}
+.summary-bar{background:var(--card);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);font-size:14px;font-weight:700}
+.summary-bar span b{color:var(--primary);font-size:16px}
 .card{background:var(--card);border-radius:10px;padding:12px;margin-bottom:10px;border-left:5px solid var(--primary);box-shadow:0 1px 2px rgba(0,0,0,.06)}
-.status-visit{border-left-color:var(--green)}.status-diag{border-left-color:var(--orange)}.status-closed{border-left-color:#9ca3af;opacity:.65}
-.card-title{font-weight:700;font-size:16px;margin-bottom:4px}.card-sub{font-size:14px;color:var(--muted);margin-bottom:4px}
-.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:12px;font-weight:700;background:#e0e7ff;color:var(--primary)}
-.badge.diag{background:#fef3c7;color:#b45309}.badge.visit{background:#d1fae5;color:#065f46}.badge.closed{background:#f3f4f6;color:#4b5563}
-label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px;color:var(--muted)}
-input,select,textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:15px;background:#fff}
+.status-new{border-left-color:var(--red);background:#fffafa}
+.status-visit{border-left-color:var(--primary)}
+.status-diag{border-left-color:var(--orange)}
+.status-unpaid{border-left-color:var(--green);background:#f6fef9}
+.status-closed{border-left-color:#6b7280;background:#e5e7eb;color:#374151}
+.card-title{font-weight:700;font-size:15px;margin-bottom:3px}
+.card-sub{font-size:13px;color:var(--muted);margin-bottom:3px}
+.status-closed .card-sub{color:#4b5563}
+.breakdown-pill{display:inline-block;background:#f3f4f6;border:1px solid var(--border);padding:2px 7px;border-radius:6px;font-size:12px;font-weight:600;color:#111827;margin:3px 0}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;white-space:nowrap}
+.badge.new{background:#fee2e2;color:#b91c1c}
+.badge.visit{background:#dbeafe;color:#1d4ed8}
+.badge.diag{background:#fef3c7;color:#b45309}
+.badge.unpaid{background:#d1fae5;color:#065f46}
+.badge.closed{background:#d1d5db;color:#1f2937}
+label{display:block;font-size:12px;font-weight:700;margin:9px 0 4px;color:var(--muted)}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;font-size:15px;background:#fff}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn{display:inline-block;padding:10px 14px;border-radius:8px;border:none;font-weight:700;font-size:14px;cursor:pointer;text-align:center;text-decoration:none}
 .btn-primary{background:var(--primary);color:#fff;width:100%;margin-top:12px;font-size:16px;padding:12px}
 .btn-sm{padding:6px 10px;font-size:13px}.btn-outline{background:#fff;border:1px solid var(--border);color:var(--text)}
 .chips{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-.chip{padding:6px 12px;background:#e5e7eb;border-radius:16px;font-size:13px;cursor:pointer}
-.action-bar{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
-.action-bar a{flex:1;text-align:center;padding:8px;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;color:#fff}
-.bg-call{background:#10b981}.bg-wa{background:#25D366}.bg-tg{background:#0088cc}.bg-nav{background:#16a34a}
-.item-row{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;background:#f9fafb;padding:8px;border-radius:8px;border:1px solid var(--border)}
-.item-top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px}
-.item-controls{display:flex;gap:6px;align-items:center}
-.item-controls input{padding:6px;font-size:14px}
-.outsource-tag{background:var(--purple);color:#fff;font-size:11px;padding:2px 5px;border-radius:4px;font-weight:700;margin-right:4px}
-.sec-divider{font-size:13px;font-weight:700;color:var(--primary);margin:12px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.chip{padding:5px 11px;background:#e5e7eb;border-radius:16px;font-size:13px;cursor:pointer}
+.action-bar{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+.action-bar a{flex:1;text-align:center;padding:8px 4px;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;color:#fff;min-width:65px}
+.bg-call{background:#10b981}.bg-wa{background:#25D366}.bg-tg{background:#0088cc}.bg-max{background:#5b21b6}.bg-nav{background:#16a34a}
+.est-line{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#f9fafb;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;cursor:pointer}
+.est-line-main{font-size:14px;font-weight:600}
+.est-line-sub{font-size:12px;color:var(--muted)}
+.outsource-tag{background:var(--purple);color:#fff;font-size:11px;padding:1px 5px;border-radius:4px;font-weight:700;margin-right:4px}
+.sec-divider{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--primary);margin:12px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--border)}
 .cal-tabs{display:flex;gap:8px;margin-bottom:12px}.cal-tabs button{flex:1}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;text-decoration:none;font-size:16px;background:#f3f4f6;border:1px solid var(--border)}
 .month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 .month-cell{background:#fff;padding:8px 2px;border-radius:6px;font-size:13px;border:1px solid var(--border);min-height:48px}
 .month-cell.has-orders{border-color:var(--primary);font-weight:700;background:#eff6ff}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 0;z-index:20}
-.nav-item{text-align:center;font-size:12px;color:var(--muted);cursor:pointer;flex:1}
+.closed-toggle{background:#e5e7eb;padding:10px 12px;border-radius:8px;font-weight:700;font-size:14px;margin:14px 0 8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#374151}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:10px 0;z-index:20}
+.nav-item{text-align:center;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;flex:1}
+.nav-item.active{color:var(--primary)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;justify-content:center;align-items:flex-end;z-index:90}
+.modal-box{background:#fff;width:100%;max-width:600px;border-radius:16px 16px 0 0;padding:16px;max-height:85vh;overflow-y:auto}
 #loader{position:fixed;inset:0;background:rgba(255,255,255,.95);display:none;flex-direction:column;justify-content:center;align-items:center;z-index:100;font-weight:700;padding:20px;text-align:center}
 </style>
 </head>
@@ -53,19 +69,13 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--border);bor
   </div>
 </div>
 <div class="container">
-  <div id="scr-home" class="screen active">
-    <div class="card" style="border-left-color:var(--green)">
-      <div class="card-title">Сегодня выездов: <span id="todayCount">0</span></div>
-      <div class="card-sub">Без даты выезда: <span id="unassignedCount">0</span></div>
+  <div id="scr-orders" class="screen active">
+    <div class="summary-bar">
+      <span>Сегодня выездов: <b id="todayCount">0</b></span>
+      <span>Всего заявок: <b id="totalOrdersCount">0</b></span>
     </div>
-    <div class="menu-grid">
-      <div class="menu-card" onclick="nav('orders')">Все заявки</div>
-      <div class="menu-card" onclick="nav('calendar')">Календарь</div>
-      <div class="menu-card" onclick="nav('search')">Поиск</div>
-      <div class="menu-card" onclick="openOrderForm()">+ Новая заявка</div>
-    </div>
+    <div id="ordersList"></div>
   </div>
-  <div id="scr-orders" class="screen"><div id="ordersList"></div></div>
   <div id="scr-calendar" class="screen">
     <div class="cal-tabs">
       <button class="btn btn-primary" id="btnWeek" onclick="setCalMode('week')">Неделя</button>
@@ -76,11 +86,11 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--border);bor
     <div id="unassignedList"></div>
   </div>
   <div id="scr-search" class="screen">
-    <input type="text" id="searchInput" placeholder="Имя, телефон, прибор, запчасть, адрес..." oninput="renderSearch()">
+    <input type="text" id="searchInput" placeholder="Имя, телефон, прибор, поломка, запчасть, адрес..." oninput="renderSearch()">
     <div id="searchResults" style="margin-top:12px"></div>
   </div>
   <div id="scr-form" class="screen">
-    <button class="btn btn-outline btn-sm" onclick="nav('orders')">Назад</button>
+    <button class="btn btn-outline btn-sm" onclick="nav('orders')">← К списку</button>
     <input type="hidden" id="f_order_id"><input type="hidden" id="f_client_id">
     <div class="card" style="margin-top:10px">
       <div style="display:flex;justify-content:space-between;align-items:center">
@@ -89,9 +99,10 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--border);bor
       </div>
       <label>Телефон</label><input type="tel" id="f_phone" placeholder="+79991234567" oninput="onPhoneInput()">
       <div class="action-bar" id="contactLinks" style="display:none">
-        <a id="lnkCall" class="bg-call" href="#">Позвонить</a>
+        <a id="lnkCall" class="bg-call" href="#">Звонок</a>
         <a id="lnkWa" class="bg-wa" target="_blank" href="#">WhatsApp</a>
         <a id="lnkTg" class="bg-tg" target="_blank" href="#">Telegram</a>
+        <a id="lnkMax" class="bg-max" target="_blank" href="#">MAX</a>
       </div>
       <label>Имя</label><input type="text" id="f_name">
       <label>Адрес</label><input type="text" id="f_address" oninput="updateContactLinks()">
@@ -101,84 +112,101 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--border);bor
     </div>
     <div class="card">
       <strong>Заявка и Выезд</strong>
-      <label>Прибор</label><input type="text" id="f_device">
+      <div class="row-2">
+        <div><label>Прибор</label><input type="text" id="f_device" placeholder="Стиральная, беговая..."></div>
+        <div><label>Поломка</label><input type="text" id="f_breakdown" placeholder="Не сливает, стучит..."></div>
+      </div>
+      <label>Комментарий / Диагностика</label><textarea id="f_comment" rows="3"></textarea>
       <label>Статус</label>
       <select id="f_status" onchange="if(this.value==='Ждет ЗЧ'){document.getElementById('f_date').value='';document.getElementById('f_time').value=''}">
         <option value="Новая">Новая (без выезда)</option>
         <option value="Назначен выезд">Назначен выезд</option>
         <option value="Ждет ЗЧ">После диагностики / Ждет ЗЧ</option>
-        <option value="Закрыта">Закрыта</option>
+        <option value="Ждет оплаты">Выполнено / Ждет оплаты</option>
+        <option value="Закрыта">Оплачено / Закрыта</option>
       </select>
-      <label>Дата выезда</label><input type="date" id="f_date" onchange="if(this.value)document.getElementById('f_status').value='Назначен выезд'">
-      <label>Время выезда</label><input type="text" id="f_time">
+      <div class="row-2">
+        <div><label>Дата выезда</label><input type="date" id="f_date" onchange="if(this.value && document.getElementById('f_status').value==='Новая')document.getElementById('f_status').value='Назначен выезд'"></div>
+        <div><label>Время выезда</label><input type="text" id="f_time"></div>
+      </div>
       <div class="chips">
         <span class="chip" onclick="document.getElementById('f_time').value='Утро'">Утро</span>
         <span class="chip" onclick="document.getElementById('f_time').value='В районе обеда'">В районе обеда</span>
         <span class="chip" onclick="document.getElementById('f_time').value='Вечер'">Вечер</span>
       </div>
-      <label>Комментарий</label><textarea id="f_comment" rows="3"></textarea>
     </div>
     <div class="card">
-      <strong>Смета для клиента</strong>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Смета для клиента</strong>
+        <label style="display:flex;align-items:center;gap:5px;margin:0;font-size:12px;cursor:pointer">
+          <input type="checkbox" id="clientViewMode" style="width:auto" onchange="renderItems()"> Экран клиента
+        </label>
+      </div>
       <datalist id="catalogDatalist"></datalist>
-      
-      <div class="sec-divider">1. Работы и услуги</div>
-      <div style="display:flex;gap:6px;margin-bottom:8px">
-        <input type="text" id="workSearch" list="catalogDatalist" placeholder="Услуга из базы или новая...">
-        <button class="btn btn-primary" style="width:auto;margin:0" onclick="addWorkItem()">+</button>
+      <div class="sec-divider">
+        <span>1. Работы и услуги (<b id="subWorksDisplay">0</b> р.)</span>
+        <button type="button" class="btn btn-sm btn-outline" onclick="openItemModal('work', -1)">+ Добавить</button>
       </div>
       <div id="worksContainer"></div>
-      <div style="text-align:right;font-size:13px;color:var(--muted)">Подитог работы: <b id="subWorksDisplay">0</b> руб.</div>
-
-      <div class="sec-divider">2. Запчасти (кол-во, цена, себестоимость)</div>
-      <div style="display:flex;gap:6px;margin-bottom:8px">
-        <input type="text" id="partSearch" list="catalogDatalist" placeholder="Запчасть из базы или новая...">
-        <button class="btn btn-primary" style="width:auto;margin:0" onclick="addPartItem()">+</button>
+      <div class="sec-divider">
+        <span>2. Запчасти (<b id="subPartsDisplay">0</b> р.)</span>
+        <button type="button" class="btn btn-sm btn-outline" onclick="openItemModal('part', -1)">+ Добавить</button>
       </div>
       <div id="partsContainer"></div>
-      <div style="text-align:right;font-size:13px;color:var(--muted)">Подитог запчасти: <b id="subPartsDisplay">0</b> руб.</div>
-
-      <div style="text-align:right;font-weight:700;font-size:17px;margin-top:12px;padding-top:8px;border-top:2px solid var(--border)">
+      <div style="text-align:right;font-weight:700;font-size:17px;margin-top:10px;padding-top:8px;border-top:2px solid var(--border)">
         Итого клиенту: <span id="totalClientDisplay">0</span> руб.
       </div>
-    </div>
-    <div class="card" style="border-left-color:var(--purple)">
-      <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;color:var(--text)">
-        <input type="checkbox" id="toggleOutsource" style="width:auto" onchange="document.getElementById('outsourceBlock').style.display=this.checked?'block':'none'">
-        <span>Аутсорс и Себестоимость</span>
-      </label>
-      <div id="outsourceBlock" style="display:none;margin-top:10px;border-top:1px solid var(--border);padding-top:8px">
-        <input type="text" id="outName" placeholder="Услуга подрядчика (пайка, пошив...)">
-        <div style="display:flex;gap:6px;margin-top:6px">
-          <input type="number" id="outCost" placeholder="Расход (себест.)">
-          <input type="number" id="outClientPrice" placeholder="Цена клиенту">
-        </div>
-        <button class="btn btn-outline btn-sm" style="width:100%;margin-top:6px" onclick="addOutsourceItem()">+ Добавить аутсорс в работы</button>
-        <div style="margin-top:10px;font-size:13px;line-height:1.5">
-          Закупка запчастей: <b id="partsCostDisplay">0</b> руб.<br>
-          Расход на аутсорс: <b id="totalOutsourceDisplay">0</b> руб.<br>
-          Чистая прибыль: <b id="netProfitDisplay" style="color:var(--green)">0</b> руб.
-        </div>
+      <div id="profitBox" style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);font-size:13px;color:var(--muted);line-height:1.6">
+        Закупка ЗЧ: <b id="partsCostDisplay">0</b> р. | Аутсорс: <b id="totalOutsourceDisplay">0</b> р. | Прибыль: <b id="netProfitDisplay" style="color:var(--green)">0</b> р.
       </div>
     </div>
     <button class="btn btn-primary" onclick="submitOrder()">Сохранить заявку</button>
   </div>
   <div id="scr-client" class="screen">
-    <button class="btn btn-outline btn-sm" onclick="nav('form')">К заявке</button>
+    <button class="btn btn-outline btn-sm" onclick="nav('form')">← К заявке</button>
     <h3 id="clientHistName"></h3>
     <div id="clientHistList"></div>
   </div>
 </div>
+
+<div id="itemModal" class="modal-bg" onclick="if(event.target===this)closeItemModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong id="modalTitle">Позиция сметы</strong>
+      <button type="button" class="btn btn-sm btn-outline" onclick="closeItemModal()">Закрыть</button>
+    </div>
+    <label>Наименование (из базы или новое)</label>
+    <input type="text" id="m_name" list="catalogDatalist" oninput="onModalNameInput()">
+    <div class="row-2" id="m_qty_row">
+      <div><label>Количество (шт.)</label><input type="number" id="m_qty" value="1" min="1"></div>
+      <div><label>Цена клиенту (за 1 шт.)</label><input type="number" id="m_price" value="0"></div>
+    </div>
+    <div id="m_cost_wrap">
+      <label id="m_cost_label">Себестоимость закупки (за 1 шт.)</label>
+      <input type="number" id="m_cost" value="0">
+    </div>
+    <label id="m_out_wrap" style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;color:var(--text)">
+      <input type="checkbox" id="m_is_outsource" style="width:auto">
+      <span>Услуга подрядчика (Аутсорс [А])</span>
+    </label>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button type="button" id="m_del_btn" class="btn btn-outline" style="color:var(--red);display:none" onclick="deleteModalItem()">Удалить</button>
+      <button type="button" class="btn btn-primary" style="margin-top:0" onclick="saveModalItem()">Готово</button>
+    </div>
+  </div>
+</div>
+
 <div class="bottom-nav">
-  <div class="nav-item" onclick="nav('home')">Главная</div>
-  <div class="nav-item" onclick="nav('orders')">Заявки</div>
-  <div class="nav-item" onclick="nav('calendar')">Календарь</div>
-  <div class="nav-item" onclick="nav('search')">Поиск</div>
+  <div class="nav-item active" id="nav-orders" onclick="nav('orders')">Заявки</div>
+  <div class="nav-item" id="nav-calendar" onclick="nav('calendar')">Календарь</div>
+  <div class="nav-item" id="nav-search" onclick="nav('search')">Поиск</div>
 </div>
 <script>
 var DB = {clients:[],orders:[],items:[],catalog:[]};
 var currentItems = [];
 var calMode = 'week';
+var showClosed = false;
+var editIdx = -1, editType = 'work';
 
 function el(tag, cls, txt) {
   var d = document.createElement(tag);
@@ -187,6 +215,14 @@ function el(tag, cls, txt) {
   return d;
 }
 
+function splitBreakdown(raw) {
+  var s = String(raw || '');
+  if (s.indexOf('[ПОЛОМКА:') === 0) {
+    var end = s.indexOf(']');
+    if (end !== -1) return { br: s.slice(9, end).trim(), cm: s.slice(end + 1).trim() };
+  }
+  return { br: '', cm: s };
+}
 function setApiUrl(force) {
   var url = localStorage.getItem('yc_crm_url');
   if (!url || force) {
@@ -226,21 +262,25 @@ function nav(scr) {
   var list = document.querySelectorAll('.screen');
   for (var i = 0; i < list.length; i++) list[i].classList.remove('active');
   document.getElementById('scr-' + scr).classList.add('active');
+  var navs = document.querySelectorAll('.nav-item');
+  for (var n = 0; n < navs.length; n++) navs[n].classList.remove('active');
+  var activeNav = document.getElementById('nav-' + scr);
+  if (activeNav) activeNav.classList.add('active');
   refreshAll();
 }
 
 function refreshAll() {
   var today = getLocalDate();
-  var tCnt = 0, uCnt = 0;
+  var tCnt = 0, actCnt = 0;
   for (var i = 0; i < DB.orders.length; i++) {
     var o = DB.orders[i];
     if (o.status !== 'Закрыта') {
+      actCnt++;
       if (o.visit_date === today) tCnt++;
-      if (!o.visit_date) uCnt++;
     }
   }
   document.getElementById('todayCount').textContent = tCnt;
-  document.getElementById('unassignedCount').textContent = uCnt;
+  document.getElementById('totalOrdersCount').textContent = actCnt;
   renderOrders();
   renderCalendar();
   var dl = document.getElementById('catalogDatalist');
@@ -261,36 +301,49 @@ function getClient(id) {
 
 function makeOrderCard(o) {
   var c = getClient(o.client_id);
-  var st = 'status-new', bdg = '';
+  var parsed = splitBreakdown(o.comment);
+  var st = 'status-new', bdg = 'new', bdgText = o.status || 'Новая';
   if (o.status === 'Назначен выезд') { st = 'status-visit'; bdg = 'visit'; }
   if (o.status === 'Ждет ЗЧ') { st = 'status-diag'; bdg = 'diag'; }
-  if (o.status === 'Закрыта') { st = 'status-closed'; bdg = 'closed'; }
+  if (o.status === 'Ждет оплаты') { st = 'status-unpaid'; bdg = 'unpaid'; bdgText = 'Ждет оплаты'; }
+  if (o.status === 'Закрыта') { st = 'status-closed'; bdg = 'closed'; bdgText = 'Оплачено / Закрыта'; }
 
   var card = el('div', 'card ' + st);
   card.onclick = function() { openOrderForm(o.id); };
   var top = el('div');
   top.style.display = 'flex';
   top.style.justifyContent = 'space-between';
-  top.appendChild(el('div', 'card-title', c.name + ' - ' + o.device));
-  top.appendChild(el('span', 'badge ' + bdg, o.status));
+  top.style.gap = '6px';
+  top.appendChild(el('div', 'card-title', c.name + ' — ' + o.device));
+  top.appendChild(el('span', 'badge ' + bdg, bdgText));
   card.appendChild(top);
+  if (parsed.br) card.appendChild(el('div', 'breakdown-pill', parsed.br));
   card.appendChild(el('div', 'card-sub', o.address || c.address));
-  if (o.visit_date) card.appendChild(el('div', 'card-sub', o.visit_date + ' ' + o.visit_time));
+  if (o.visit_date) card.appendChild(el('div', 'card-sub', 'Выезд: ' + o.visit_date + (o.visit_time ? ' (' + o.visit_time + ')' : '')));
   return card;
 }
 
 function renderOrders() {
   var box = document.getElementById('ordersList');
   box.innerHTML = '';
+  var sorted = DB.orders.slice().sort(function(a, b) {
+    return String(b.created_at || b.id || '').localeCompare(String(a.created_at || a.id || ''));
+  });
   var act = [], cls = [];
-  for (var i = DB.orders.length - 1; i >= 0; i--) {
-    if (DB.orders[i].status === 'Закрыта') cls.push(DB.orders[i]);
-    else act.push(DB.orders[i]);
+  for (var i = 0; i < sorted.length; i++) {
+    if (sorted[i].status === 'Закрыта') cls.push(sorted[i]);
+    else act.push(sorted[i]);
   }
   for (var a = 0; a < act.length; a++) box.appendChild(makeOrderCard(act[a]));
   if (cls.length) {
-    box.appendChild(el('h4', '', 'Закрытые заявки'));
-    for (var b = 0; b < cls.length; b++) box.appendChild(makeOrderCard(cls[b]));
+    var tog = el('div', 'closed-toggle');
+    tog.appendChild(el('span', '', 'Оплаченные и закрытые (' + cls.length + ')'));
+    tog.appendChild(el('span', '', showClosed ? '▲' : '▼'));
+    tog.onclick = function() { showClosed = !showClosed; renderOrders(); };
+    box.appendChild(tog);
+    if (showClosed) {
+      for (var b = 0; b < cls.length; b++) box.appendChild(makeOrderCard(cls[b]));
+    }
   }
 }
 
@@ -300,7 +353,6 @@ function setCalMode(m) {
   document.getElementById('btnMonth').className = m === 'month' ? 'btn btn-primary' : 'btn btn-outline';
   renderCalendar();
 }
-
 function renderCalendar() {
   var view = document.getElementById('calendarView');
   view.innerHTML = '';
@@ -322,17 +374,26 @@ function renderCalendar() {
           var row = el('div');
           row.style.display = 'flex';
           row.style.justifyContent = 'space-between';
-          var info = el('div', '', (o.visit_time || 'Время?') + ' | ' + o.device + ' (' + c.name + ')');
-          info.onclick = (function(oid){ return function(){ openOrderForm(oid); }; })(o.id);
-          var tel = el('a', '', 'Звонок');
+          row.style.alignItems = 'center';
+          row.style.gap = '6px';
+          var left = el('div');
+          left.style.flex = '1';
+          left.onclick = (function(oid){ return function(){ openOrderForm(oid); }; })(o.id);
+          left.appendChild(el('div', 'card-title', (o.visit_time || 'Время?') + ' | ' + o.device + ' (' + c.name + ')'));
+          left.appendChild(el('div', 'card-sub', o.address || c.address));
+          var icons = el('div');
+          icons.style.display = 'flex';
+          icons.style.gap = '6px';
+          var tel = el('a', 'icon-btn', '📞');
           tel.href = 'tel:' + c.phone;
-          row.appendChild(info);
-          row.appendChild(tel);
-          card.appendChild(row);
-          var navA = el('a', '', '2ГИС: ' + (o.address || c.address));
+          var navA = el('a', 'icon-btn', '🧭');
           navA.href = 'https://2gis.ru' + encodeURIComponent(o.address || c.address);
           navA.target = '_blank';
-          card.appendChild(navA);
+          icons.appendChild(tel);
+          icons.appendChild(navA);
+          row.appendChild(left);
+          row.appendChild(icons);
+          card.appendChild(row);
           wrap.appendChild(card);
         }
       }
@@ -377,6 +438,7 @@ function renderSearch() {
     if (blob.indexOf(q) !== -1) res.appendChild(makeOrderCard(o));
   }
 }
+
 function onPhoneInput() {
   updateContactLinks();
   var raw = document.getElementById('f_phone').value.replace(/\D/g, '');
@@ -405,36 +467,37 @@ function updateContactLinks() {
     document.getElementById('lnkCall').href = 'tel:' + ph;
     document.getElementById('lnkWa').href = 'https://wa.me' + cl;
     document.getElementById('lnkTg').href = 'https://t.me+' + cl;
+    document.getElementById('lnkMax').href = 'https://max.ru';
   }
   document.getElementById('navLinkWrap').style.display = ad.length > 3 ? 'flex' : 'none';
   if (ad.length > 3) {
     document.getElementById('lnkNav').href = 'https://2gis.ru' + encodeURIComponent(ad);
   }
 }
-
 function openOrderForm(oid) {
   nav('form');
   currentItems = [];
-  document.getElementById('toggleOutsource').checked = false;
-  document.getElementById('outsourceBlock').style.display = 'none';
+  document.getElementById('clientViewMode').checked = false;
   if (!oid) {
-    ['f_order_id','f_client_id','f_name','f_phone','f_address','f_device','f_date','f_time','f_comment'].forEach(function(id){ document.getElementById(id).value = ''; });
+    ['f_order_id','f_client_id','f_name','f_phone','f_address','f_device','f_breakdown','f_date','f_time','f_comment'].forEach(function(id){ document.getElementById(id).value = ''; });
     document.getElementById('f_status').value = 'Новая';
     document.getElementById('btnClientHistory').style.display = 'none';
   } else {
     var o = null;
     for (var i = 0; i < DB.orders.length; i++) if (String(DB.orders[i].id) === String(oid)) o = DB.orders[i];
     var c = getClient(o.client_id);
+    var parsed = splitBreakdown(o.comment);
     document.getElementById('f_order_id').value = o.id;
     document.getElementById('f_client_id').value = c.id;
     document.getElementById('f_name').value = c.name;
     document.getElementById('f_phone').value = c.phone;
     document.getElementById('f_address').value = o.address || c.address;
     document.getElementById('f_device').value = o.device;
+    document.getElementById('f_breakdown').value = parsed.br;
     document.getElementById('f_status').value = o.status;
     document.getElementById('f_date').value = o.visit_date;
     document.getElementById('f_time').value = o.visit_time;
-    document.getElementById('f_comment').value = o.comment;
+    document.getElementById('f_comment').value = parsed.cm;
     document.getElementById('btnClientHistory').style.display = 'inline-block';
     for (var j = 0; j < DB.items.length; j++) {
       var it = DB.items[j];
@@ -444,10 +507,6 @@ function openOrderForm(oid) {
         var isOut = rawIso === 'TRUE';
         var qty = 1;
         if (isPart && rawIso.indexOf(':') !== -1) qty = Number(rawIso.split(':')[1]) || 1;
-        if (isOut || isPart) {
-          document.getElementById('toggleOutsource').checked = true;
-          document.getElementById('outsourceBlock').style.display = 'block';
-        }
         var unitPrice = qty > 1 ? Math.round((Number(it.price) || 0) / qty) : (Number(it.price) || 0);
         currentItems.push({
           catalog_id: it.catalog_id,
@@ -465,52 +524,69 @@ function openOrderForm(oid) {
   renderItems();
 }
 
-  function addWorkItem() {
-  var name = document.getElementById('workSearch').value.trim();
+function openItemModal(type, idx) {
+  editType = type;
+  editIdx = idx;
+  var isNew = idx === -1;
+  var it = isNew ? {catalog_id:'',name:'',type:type,qty:1,price:0,is_outsource:false,cost:0} : currentItems[idx];
+  document.getElementById('modalTitle').textContent = (isNew ? 'Добавить ' : 'Изменить ') + (type === 'part' ? 'запчасть' : 'работу / услугу');
+  document.getElementById('m_name').value = it.name;
+  document.getElementById('m_qty').value = it.qty || 1;
+  document.getElementById('m_price').value = it.price || '';
+  document.getElementById('m_cost').value = it.cost || '';
+  document.getElementById('m_is_outsource').checked = !!it.is_outsource;
+  document.getElementById('m_qty_row').style.gridTemplateColumns = type === 'part' ? '1fr 1fr' : '1fr';
+  document.getElementById('m_qty').parentElement.style.display = type === 'part' ? 'block' : 'none';
+  document.getElementById('m_out_wrap').style.display = type === 'work' ? 'flex' : 'none';
+  document.getElementById('m_cost_label').textContent = type === 'part' ? 'Себестоимость закупки (за 1 шт.)' : 'Расход подрядчику (если аутсорс)';
+  document.getElementById('m_del_btn').style.display = isNew ? 'none' : 'inline-block';
+  document.getElementById('itemModal').style.display = 'flex';
+}
+
+function closeItemModal() {
+  document.getElementById('itemModal').style.display = 'none';
+}
+
+function onModalNameInput() {
+  var name = document.getElementById('m_name').value.trim().toLowerCase();
+  for (var i = 0; i < DB.catalog.length; i++) {
+    if (String(DB.catalog[i].name).toLowerCase() === name) {
+      if (!Number(document.getElementById('m_price').value)) document.getElementById('m_price').value = Number(DB.catalog[i].price) || 0;
+      break;
+    }
+  }
+}
+
+function saveModalItem() {
+  var name = document.getElementById('m_name').value.trim();
   if (!name) return;
-  var found = null;
-  for (var i = 0; i < DB.catalog.length; i++) if (String(DB.catalog[i].name).toLowerCase() === name.toLowerCase()) found = DB.catalog[i];
-  currentItems.push({catalog_id:found?found.id:'',name:found?found.name:name,type:'work',qty:1,price:found?Number(found.price):0,is_outsource:false,cost:0});
-  document.getElementById('workSearch').value = '';
+  var catId = '';
+  for (var i = 0; i < DB.catalog.length; i++) if (String(DB.catalog[i].name).toLowerCase() === name.toLowerCase()) catId = DB.catalog[i].id;
+  var obj = {
+    catalog_id: catId,
+    name: name,
+    type: editType,
+    qty: editType === 'part' ? (Number(document.getElementById('m_qty').value) || 1) : 1,
+    price: Number(document.getElementById('m_price').value) || 0,
+    is_outsource: editType === 'work' ? document.getElementById('m_is_outsource').checked : false,
+    cost: Number(document.getElementById('m_cost').value) || 0
+  };
+  if (editIdx === -1) currentItems.push(obj);
+  else currentItems[editIdx] = obj;
+  closeItemModal();
   renderItems();
 }
 
-function addPartItem() {
-  var name = document.getElementById('partSearch').value.trim();
-  if (!name) return;
-  var found = null;
-  for (var i = 0; i < DB.catalog.length; i++) if (String(DB.catalog[i].name).toLowerCase() === name.toLowerCase()) found = DB.catalog[i];
-  currentItems.push({catalog_id:found?found.id:'',name:found?found.name:name,type:'part',qty:1,price:found?Number(found.price):0,is_outsource:false,cost:0});
-  document.getElementById('partSearch').value = '';
+function deleteModalItem() {
+  if (editIdx !== -1) currentItems.splice(editIdx, 1);
+  closeItemModal();
   renderItems();
 }
 
-function addPurchasedPart() {
-  var name = document.getElementById('buyPartName').value.trim();
-  if (!name) return;
-  var qty = Number(document.getElementById('buyPartQty').value) || 1;
-  var cost = Number(document.getElementById('buyPartCost').value) || 0;
-  var price = Number(document.getElementById('buyPartPrice').value) || 0;
-  currentItems.push({catalog_id:'',name:name,type:'part',qty:qty,price:price,is_outsource:false,cost:cost});
-  document.getElementById('buyPartName').value = '';
-  document.getElementById('buyPartQty').value = '1';
-  document.getElementById('buyPartCost').value = '';
-  document.getElementById('buyPartPrice').value = '';
-  renderItems();
-}
-
-function addOutsourceItem() {
-  var name = document.getElementById('outName').value.trim();
-  if (!name) return;
-  currentItems.push({catalog_id:'',name:name,type:'work',qty:1,price:Number(document.getElementById('outClientPrice').value)||0,is_outsource:true,cost:Number(document.getElementById('outCost').value)||0});
-  document.getElementById('outName').value = '';
-  document.getElementById('outCost').value = '';
-  document.getElementById('outClientPrice').value = '';
-  renderItems();
-}
 function renderItems() {
   var wBox = document.getElementById('worksContainer');
   var pBox = document.getElementById('partsContainer');
+  var clientMode = document.getElementById('clientViewMode').checked;
   wBox.innerHTML = '';
   pBox.innerHTML = '';
   var subW = 0, subP = 0, outCost = 0, partsCost = 0;
@@ -522,67 +598,40 @@ function renderItems() {
     var sum = qty * price;
     var cost = Number(it.cost) || 0;
 
+    var line = el('div', 'est-line');
+    line.onclick = (function(t, idx){ return function(){ if (!document.getElementById('clientViewMode').checked) openItemModal(t, idx); }; })(it.type, i);
+    var left = el('div');
+    var title = el('div', 'est-line-main');
+    if (it.is_outsource && !clientMode) title.appendChild(el('span', 'outsource-tag', '[А]'));
+    title.appendChild(document.createTextNode(it.name));
+    left.appendChild(title);
     if (it.type === 'part') {
       subP += sum;
       partsCost += cost * qty;
-      var row = el('div', 'item-row');
-      var top = el('div', 'item-top');
-      top.appendChild(el('span', '', it.name + ' (' + qty + ' шт. × ' + price + ' р.) = ' + sum + ' р.'));
-      var del = el('button', 'btn btn-sm', 'X');
-      del.type = 'button';
-      del.style.color = 'red';
-      del.style.background = 'none';
-      del.onclick = (function(idx){ return function(){ currentItems.splice(idx, 1); renderItems(); }; })(i);
-      top.appendChild(del);
-      row.appendChild(top);
-
-      var ctrl = el('div', 'item-controls');
-      var inpQty = el('input'); inpQty.type = 'number'; inpQty.placeholder = 'Кол-во'; inpQty.value = qty; inpQty.style.width = '65px';
-      inpQty.onchange = (function(idx){ return function(){ currentItems[idx].qty = Number(this.value) || 1; renderItems(); }; })(i);
-      var inpPr = el('input'); inpPr.type = 'number'; inpPr.placeholder = 'Цена шт'; inpPr.value = price;
-      inpPr.onchange = (function(idx){ return function(){ currentItems[idx].price = Number(this.value) || 0; renderItems(); }; })(i);
-      var inpCs = el('input'); inpCs.type = 'number'; inpCs.placeholder = 'Себест. шт'; inpCs.value = cost || '';
-      inpCs.onchange = (function(idx){ return function(){ currentItems[idx].cost = Number(this.value) || 0; renderItems(); }; })(i);
-
-      ctrl.appendChild(inpQty);
-      ctrl.appendChild(inpPr);
-      ctrl.appendChild(inpCs);
-      row.appendChild(ctrl);
-      pBox.appendChild(row);
+      var subTxt = qty + ' шт. × ' + price + ' р.';
+      if (!clientMode && cost > 0) subTxt += ' (закуп: ' + cost + ' р./шт)';
+      left.appendChild(el('div', 'est-line-sub', subTxt));
+      line.appendChild(left);
+      line.appendChild(el('strong', '', sum + ' р.'));
+      pBox.appendChild(line);
     } else {
       subW += sum;
       if (it.is_outsource) outCost += cost;
-      var wRow = el('div', 'item-row');
-      var wTop = el('div', 'item-top');
-      var lbl = el('div');
-      if (it.is_outsource) lbl.appendChild(el('span', 'outsource-tag', '[А]'));
-      lbl.appendChild(document.createTextNode(it.name));
-      wTop.appendChild(lbl);
-
-      var rCtrl = el('div');
-      rCtrl.style.display = 'flex';
-      rCtrl.style.alignItems = 'center';
-      rCtrl.style.gap = '4px';
-      var wInp = el('input'); wInp.type = 'number'; wInp.value = price; wInp.style.width = '85px'; wInp.style.padding = '6px';
-      wInp.onchange = (function(idx){ return function(){ currentItems[idx].price = Number(this.value) || 0; renderItems(); }; })(i);
-      var wDel = el('button', 'btn btn-sm', 'X'); wDel.type = 'button'; wDel.style.color = 'red'; wDel.style.background = 'none';
-      wDel.onclick = (function(idx){ return function(){ currentItems.splice(idx, 1); renderItems(); }; })(i);
-      rCtrl.appendChild(wInp);
-      rCtrl.appendChild(wDel);
-      wTop.appendChild(rCtrl);
-      wRow.appendChild(wTop);
-      wBox.appendChild(wRow);
+      if (!clientMode && it.is_outsource && cost > 0) left.appendChild(el('div', 'est-line-sub', 'Подрядчику: ' + cost + ' р.'));
+      line.appendChild(left);
+      line.appendChild(el('strong', '', sum + ' р.'));
+      wBox.appendChild(line);
     }
   }
 
   var totalClient = subW + subP;
-  var totalExpense = outCost + partsCost;
   document.getElementById('subWorksDisplay').textContent = subW;
   document.getElementById('subPartsDisplay').textContent = subP;
   document.getElementById('totalClientDisplay').textContent = totalClient;
   document.getElementById('partsCostDisplay').textContent = partsCost;
   document.getElementById('totalOutsourceDisplay').textContent = outCost;
-  document.getElementById('netProfitDisplay').textContent = totalClient - totalExpense;
+  document.getElementById('netProfitDisplay').textContent = totalClient - (outCost + partsCost);
+  document.getElementById('profitBox').style.display = clientMode ? 'none' : 'block';
 }
 
 function openClientHistory() {
@@ -617,9 +666,12 @@ function submitOrder() {
       outsource_cost: Number(it.cost) || 0
     });
   }
+  var br = document.getElementById('f_breakdown').value.trim();
+  var cm = document.getElementById('f_comment').value.trim();
+  var fullComment = br ? ('[ПОЛОМКА: ' + br + ']' + (cm ? ' ' + cm : '')) : cm;
   var payload = {
     client: {id:document.getElementById('f_client_id').value,name:document.getElementById('f_name').value,phone:document.getElementById('f_phone').value,address:document.getElementById('f_address').value},
-    order: {id:document.getElementById('f_order_id').value,device:document.getElementById('f_device').value,address:document.getElementById('f_address').value,status:document.getElementById('f_status').value,visit_date:document.getElementById('f_date').value,visit_time:document.getElementById('f_time').value,comment:document.getElementById('f_comment').value,total_client:tc,total_outsource:to},
+    order: {id:document.getElementById('f_order_id').value,device:document.getElementById('f_device').value,address:document.getElementById('f_address').value,status:document.getElementById('f_status').value,visit_date:document.getElementById('f_date').value,visit_time:document.getElementById('f_time').value,comment:fullComment,total_client:tc,total_outsource:to},
     items: preparedItems
   };
   document.getElementById('loader').style.display = 'flex';
