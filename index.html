@@ -387,7 +387,8 @@ function renderCalendar() {
           var tel = el('a', 'icon-btn', '📞');
           tel.href = 'tel:' + c.phone;
           var navA = el('a', 'icon-btn', '🧭');
-          navA.href = 'https://2gis.ru' + encodeURIComponent(o.address || c.address);
+          var s = String.fromCharCode(47);
+navA.href = 'https:' + s + s + '2gis.ru' + s + 'search' + s + encodeURIComponent(o.address || c.address);
           navA.target = '_blank';
           icons.appendChild(tel);
           icons.appendChild(navA);
@@ -458,6 +459,7 @@ function onPhoneInput() {
 }
 
 function updateContactLinks() {
+  var s = String.fromCharCode(47);
   var ph = document.getElementById('f_phone').value.replace(/[^0-9+]/g, '');
   var cl = ph.replace(/^\+/, '');
   if (cl.length === 11 && cl[0] === '8') cl = '7' + cl.slice(1);
@@ -465,15 +467,20 @@ function updateContactLinks() {
   document.getElementById('contactLinks').style.display = ph.length >= 5 ? 'flex' : 'none';
   if (ph.length >= 5) {
     document.getElementById('lnkCall').href = 'tel:' + ph;
-    document.getElementById('lnkWa').href = 'https://wa.me' + cl;
-    document.getElementById('lnkTg').href = 'https://t.me+' + cl;
-    document.getElementById('lnkMax').href = 'https://max.ru';
+    document.getElementById('lnkWa').href = 'https:' + s + s + 'wa.me' + s + cl;
+    document.getElementById('lnkTg').href = 'https:' + s + s + 't.me' + s + '+' + cl;
+    var maxBtn = document.getElementById('lnkMax');
+    maxBtn.href = 'https:' + s + s + 'max.ru' + s;
+    maxBtn.onclick = function() {
+      if (navigator.clipboard) navigator.clipboard.writeText('+' + cl);
+    };
   }
   document.getElementById('navLinkWrap').style.display = ad.length > 3 ? 'flex' : 'none';
   if (ad.length > 3) {
-    document.getElementById('lnkNav').href = 'https://2gis.ru' + encodeURIComponent(ad);
+    document.getElementById('lnkNav').href = 'https:' + s + s + '2gis.ru' + s + 'search' + s + encodeURIComponent(ad);
   }
 }
+
 function openOrderForm(oid) {
   nav('form');
   currentItems = [];
