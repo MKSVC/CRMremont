@@ -701,6 +701,9 @@ function submitOrder() {
       setTimeout(function(){ document.getElementById('loader').style.display = 'none'; }, 3500);
     });
 }
+  if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
 </script>
 </body>
 </html>
