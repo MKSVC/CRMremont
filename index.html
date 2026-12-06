@@ -71,6 +71,8 @@ input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--border)
 .month-wd{font-size:11px;font-weight:700;color:var(--muted);padding:4px 0}
 .month-cell.empty{background:transparent;border:none}
 .month-cell.is-today{border:2px solid var(--primary)}
+.summary-bar span{padding:6px 4px;border-radius:8px;cursor:pointer;border:2px solid transparent}
+.summary-bar span.active-filter{border-color:currentColor;background:#f9fafb}
 </style>
 </head>
 <body>
@@ -85,10 +87,10 @@ input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--border)
 </div>
 <div class="container">
   <div id="scr-orders" class="screen active">
-        <div class="summary-bar">
-      <span style="color:var(--red)">Новые<b id="cntNew">0</b></span>
-      <span style="color:var(--orange)">Ждут ЗЧ<b id="cntParts">0</b></span>
-      <span style="color:var(--primary)">Выездов<b id="cntVisits">0</b></span>
+            <div class="summary-bar">
+      <span id="flt-new" style="color:var(--red)" onclick="toggleOrderFilter('new')">Новые<b id="cntNew">0</b></span>
+      <span id="flt-parts" style="color:var(--orange)" onclick="toggleOrderFilter('parts')">Ждут ЗЧ<b id="cntParts">0</b></span>
+      <span id="flt-visits" style="color:var(--primary)" onclick="toggleOrderFilter('visits')">Выездов<b id="cntVisits">0</b></span>
     </div>
     <div id="ordersList"></div>
   </div>
@@ -134,7 +136,7 @@ input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--border)
       </div>
       <label>Комментарий / Диагностика</label><textarea id="f_comment" rows="3"></textarea>
       <label>Статус</label>
-      <select id="f_status" onchange="if(this.value==='Ждет ЗЧ'){document.getElementById('f_date').value='';document.getElementById('f_time').value=''}">
+            <select id="f_status" onchange="onStatusChange(this.value)">
         <option value="Новая">Новая (без выезда)</option>
         <option value="Назначен выезд">Назначен выезд</option>
         <option value="Ждет ЗЧ">После диагностики / Ждет ЗЧ</option>
@@ -256,6 +258,8 @@ var weekOffset = 0;
 var monthOffset = 0;
 var openDays = {};
 
+var orderFilter = '';
+
 function clearVisitDate() {
   document.getElementById('f_date').value = '';
   document.getElementById('f_time').value = '';
@@ -263,6 +267,30 @@ function clearVisitDate() {
     document.getElementById('f_status').value = 'Новая';
   }
 }
+
+function onStatusChange(val) {
+  if (val === 'Ждет ЗЧ') {
+    clearVisitDate();
+  } else if (val === 'Ждет оплаты' || val === 'Закрыта') {
+    var dt = document.getElementById('f_date').value;
+    var tm = document.getElementById('f_time').value.trim();
+    if (dt) {
+      var cmEl = document.getElementById('f_comment');
+      var note = '[Выезд: ' + dt + (tm ? ' ' + tm : '') + ']';
+      if (cmEl.value.indexOf(note) === -1) {
+        cmEl.value = (cmEl.value.trim() ? cmEl.value.trim() + '\n' : '') + note;
+      }
+      document.getElementById('f_date').value = '';
+      document.getElementById('f_time').value = '';
+    }
+  }
+}
+
+function toggleOrderFilter(flt) {
+  orderFilter = (orderFilter === flt) ? '' : flt;
+  renderOrders();
+}
+
 
 function downloadBackup() {
   var blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
@@ -339,7 +367,7 @@ function refreshAll() {
   var cNew = 0, cParts = 0, cVisits = 0;
   for (var i = 0; i < DB.orders.length; i++) {
     var o = DB.orders[i];
-    if (o.status === 'Событие' || o.status === 'Удалено' || o.status === 'Закрыта') continue;
+    if (o.status === 'Событие' || o.status === 'Удалено' || o.status === 'Закрыта' || o.status === 'Ждет оплаты') continue;
     if (o.status === 'Новая') cNew++;
     if (o.status === 'Ждет ЗЧ') cParts++;
     if (o.visit_date || o.status === 'Назначен выезд') cVisits++;
@@ -357,6 +385,7 @@ function refreshAll() {
     dl.appendChild(opt);
   }
 }
+
 
 
 function getClient(id) {
@@ -391,6 +420,10 @@ function makeOrderCard(o) {
 }
 
 function renderOrders() {
+  ['new', 'parts', 'visits'].forEach(function(k) {
+    var elF = document.getElementById('flt-' + k);
+    if (elF) elF.className = (orderFilter === k) ? 'active-filter' : '';
+  });
   var box = document.getElementById('ordersList');
   box.innerHTML = '';
   var sorted = DB.orders.slice().sort(function(a, b) {
@@ -398,13 +431,20 @@ function renderOrders() {
   });
   var act = [], cls = [];
   for (var i = 0; i < sorted.length; i++) {
-    var st = sorted[i].status;
+    var o = sorted[i];
+    var st = o.status;
     if (st === 'Событие' || st === 'Удалено') continue;
-    if (st === 'Закрыта') cls.push(sorted[i]);
-    else act.push(sorted[i]);
+    if (st === 'Закрыта') {
+      cls.push(o);
+    } else {
+      if (orderFilter === 'new' && st !== 'Новая') continue;
+      if (orderFilter === 'parts' && st !== 'Ждет ЗЧ') continue;
+      if (orderFilter === 'visits' && (st === 'Ждет оплаты' || (!o.visit_date && st !== 'Назначен выезд'))) continue;
+      act.push(o);
+    }
   }
   for (var a = 0; a < act.length; a++) box.appendChild(makeOrderCard(act[a]));
-  if (cls.length) {
+  if (cls.length && !orderFilter) {
     var tog = el('div', 'closed-toggle');
     tog.appendChild(el('span', '', 'Оплаченные и закрытые (' + cls.length + ')'));
     tog.appendChild(el('span', '', showClosed ? '▲' : '▼'));
@@ -456,7 +496,7 @@ function renderCalendar() {
       var dayItems = [];
       for (var j = 0; j < DB.orders.length; j++) {
         var o = DB.orders[j];
-        if (o.visit_date === ds && o.status !== 'Удалено') dayItems.push(o);
+        if (o.visit_date === ds && o.status !== 'Удалено' && o.status !== 'Ждет оплаты') dayItems.push(o);
       }
       var isExp = !!openDays[ds];
       var box = el('div', 'day-box' + (ds === today ? ' is-today' : ''));
@@ -550,7 +590,7 @@ function renderCalendar() {
       var ds2 = y + '-' + String(m+1).padStart(2,'0') + '-' + String(day).padStart(2,'0');
       var cnt = 0;
       for (var x = 0; x < DB.orders.length; x++) {
-        if (DB.orders[x].visit_date === ds2 && DB.orders[x].status !== 'Закрыта' && DB.orders[x].status !== 'Удалено') cnt++;
+        if (DB.orders[x].visit_date === ds2 && DB.orders[x].status !== 'Закрыта' && DB.orders[x].status !== 'Удалено' && DB.orders[x].status !== 'Ждет оплаты') cnt++;
       }
       var cell = el('div', 'month-cell' + (cnt ? ' has-orders' : '') + (ds2 === today ? ' is-today' : ''), day + (cnt ? ' (' + cnt + ')' : ''));
       cell.onclick = (function(dateStr){ return function(){
@@ -567,9 +607,10 @@ function renderCalendar() {
   un.innerHTML = '';
   for (var u = 0; u < DB.orders.length; u++) {
     var uo = DB.orders[u];
-    if (!uo.visit_date && uo.status !== 'Закрыта' && uo.status !== 'Событие' && uo.status !== 'Удалено') un.appendChild(makeOrderCard(uo));
+    if (!uo.visit_date && uo.status !== 'Закрыта' && uo.status !== 'Событие' && uo.status !== 'Удалено' && uo.status !== 'Ждет оплаты') un.appendChild(makeOrderCard(uo));
   }
 }
+
 
 function openEventModal(dateStr, evObj) {
   document.getElementById('evModalTitle').textContent = evObj ? 'Редактировать план' : 'Новый план / событие';
