@@ -59,22 +59,36 @@ input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--border)
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;justify-content:center;align-items:flex-end;z-index:90}
 .modal-box{background:#fff;width:100%;max-width:600px;border-radius:16px 16px 0 0;padding:16px;max-height:85vh;overflow-y:auto}
 #loader{position:fixed;inset:0;background:rgba(255,255,255,.95);display:none;flex-direction:column;justify-content:center;align-items:center;z-index:100;font-weight:700;padding:20px;text-align:center}
+.summary-bar{background:var(--card);border-radius:10px;padding:10px 8px;margin-bottom:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;text-align:center;border:1px solid var(--border);font-size:12px;font-weight:700}
+.summary-bar span b{display:block;font-size:18px;margin-top:2px}
+.cal-nav{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:8px 10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px;font-weight:700;font-size:14px}
+.day-box{background:#fff;border-radius:10px;border:1px solid var(--border);margin-bottom:8px;overflow:hidden}
+.day-box.is-today{border-color:var(--primary)}
+.day-head{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#f9fafb;cursor:pointer;font-weight:700;font-size:14px}
+.day-box.is-today .day-head{background:#eff6ff;color:var(--primary)}
+.day-body{padding:8px 10px;border-top:1px solid var(--border)}
+.status-event{border-left-color:var(--purple);background:#faf5ff}
+.month-wd{font-size:11px;font-weight:700;color:var(--muted);padding:4px 0}
+.month-cell.empty{background:transparent;border:none}
+.month-cell.is-today{border:2px solid var(--primary)}
 </style>
 </head>
 <body>
 <div id="loader"><div id="loaderText">Синхронизация с Яндексом...</div></div>
 <div class="header">
   <span>SVC</span>
-  <div>
+    <div>
+    <button class="btn btn-sm" style="background:rgba(255,255,255,.2);color:#fff;margin-right:4px" onclick="downloadBackup()">Бэкап</button>
     <button class="btn btn-sm" style="background:rgba(255,255,255,.2);color:#fff;margin-right:4px" onclick="setApiUrl(true)">API</button>
     <button class="btn btn-sm" style="background:#fff;color:var(--primary)" onclick="openOrderForm()">+ Заявка</button>
   </div>
 </div>
 <div class="container">
   <div id="scr-orders" class="screen active">
-    <div class="summary-bar">
-      <span>Сегодня выездов: <b id="todayCount">0</b></span>
-      <span>Всего заявок: <b id="totalOrdersCount">0</b></span>
+        <div class="summary-bar">
+      <span style="color:var(--red)">Новые<b id="cntNew">0</b></span>
+      <span style="color:var(--orange)">Ждут ЗЧ<b id="cntParts">0</b></span>
+      <span style="color:var(--primary)">Выездов<b id="cntVisits">0</b></span>
     </div>
     <div id="ordersList"></div>
   </div>
@@ -127,8 +141,14 @@ input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--border)
         <option value="Ждет оплаты">Выполнено / Ждет оплаты</option>
         <option value="Закрыта">Оплачено / Закрыта</option>
       </select>
-      <div class="row-2">
-        <div><label>Дата выезда</label><input type="date" id="f_date" onchange="if(this.value && document.getElementById('f_status').value==='Новая')document.getElementById('f_status').value='Назначен выезд'"></div>
+           <div class="row-2">
+        <div>
+          <label>Дата выезда</label>
+          <div style="display:flex;gap:4px">
+            <input type="date" id="f_date" onchange="if(this.value && document.getElementById('f_status').value==='Новая')document.getElementById('f_status').value='Назначен выезд'">
+            <button type="button" class="btn btn-outline btn-sm" title="Отменить выезд" onclick="clearVisitDate()">✕</button>
+          </div>
+        </div>
         <div><label>Время выезда</label><input type="text" id="f_time"></div>
       </div>
       <div class="chips">
@@ -197,7 +217,30 @@ input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--border)
     </div>
   </div>
 </div>
-
+<div id="eventModal" class="modal-bg" onclick="if(event.target===this)closeEventModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong id="evModalTitle">План / Событие</strong>
+      <button type="button" class="btn btn-sm btn-outline" onclick="closeEventModal()">Закрыть</button>
+    </div>
+    <input type="hidden" id="ev_id">
+    <label>Куда съездить / что сделать</label>
+    <input type="text" id="ev_title" placeholder="Например: Забрать ЗЧ, СДЭК...">
+    <div class="row-2">
+      <div><label>Дата</label><input type="date" id="ev_date"></div>
+      <div><label>Время</label><input type="text" id="ev_time" placeholder="14:00 или Утро"></div>
+    </div>
+    <div class="chips">
+      <span class="chip" onclick="document.getElementById('ev_time').value='Утро'">Утро</span>
+      <span class="chip" onclick="document.getElementById('ev_time').value='В районе обеда'">В районе обеда</span>
+      <span class="chip" onclick="document.getElementById('ev_time').value='Вечер'">Вечер</span>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button type="button" id="ev_del_btn" class="btn btn-outline" style="color:var(--red);display:none" onclick="deleteEvent()">Удалить</button>
+      <button type="button" class="btn btn-primary" style="margin-top:0" onclick="saveEvent()">Сохранить</button>
+    </div>
+  </div>
+</div>
 <div class="bottom-nav">
   <div class="nav-item active" id="nav-orders" onclick="nav('orders')">Заявки</div>
   <div class="nav-item" id="nav-calendar" onclick="nav('calendar')">Календарь</div>
@@ -209,6 +252,25 @@ var currentItems = [];
 var calMode = 'week';
 var showClosed = false;
 var editIdx = -1, editType = 'work';
+var weekOffset = 0;
+var monthOffset = 0;
+var openDays = {};
+
+function clearVisitDate() {
+  document.getElementById('f_date').value = '';
+  document.getElementById('f_time').value = '';
+  if (document.getElementById('f_status').value === 'Назначен выезд') {
+    document.getElementById('f_status').value = 'Новая';
+  }
+}
+
+function downloadBackup() {
+  var blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'svc-backup-' + getLocalDate() + '.json';
+  a.click();
+}
 
 function el(tag, cls, txt) {
   var d = document.createElement(tag);
@@ -273,16 +335,18 @@ function nav(scr) {
 
 function refreshAll() {
   var today = getLocalDate();
-  var tCnt = 0, actCnt = 0;
+  if (openDays[today] === undefined) openDays[today] = true;
+  var cNew = 0, cParts = 0, cVisits = 0;
   for (var i = 0; i < DB.orders.length; i++) {
     var o = DB.orders[i];
-    if (o.status !== 'Закрыта') {
-      actCnt++;
-      if (o.visit_date === today) tCnt++;
-    }
+    if (o.status === 'Событие' || o.status === 'Удалено' || o.status === 'Закрыта') continue;
+    if (o.status === 'Новая') cNew++;
+    if (o.status === 'Ждет ЗЧ') cParts++;
+    if (o.visit_date || o.status === 'Назначен выезд') cVisits++;
   }
-  document.getElementById('todayCount').textContent = tCnt;
-  document.getElementById('totalOrdersCount').textContent = actCnt;
+  document.getElementById('cntNew').textContent = cNew;
+  document.getElementById('cntParts').textContent = cParts;
+  document.getElementById('cntVisits').textContent = cVisits;
   renderOrders();
   renderCalendar();
   var dl = document.getElementById('catalogDatalist');
@@ -293,6 +357,7 @@ function refreshAll() {
     dl.appendChild(opt);
   }
 }
+
 
 function getClient(id) {
   for (var i = 0; i < DB.clients.length; i++) {
@@ -333,7 +398,9 @@ function renderOrders() {
   });
   var act = [], cls = [];
   for (var i = 0; i < sorted.length; i++) {
-    if (sorted[i].status === 'Закрыта') cls.push(sorted[i]);
+    var st = sorted[i].status;
+    if (st === 'Событие' || st === 'Удалено') continue;
+    if (st === 'Закрыта') cls.push(sorted[i]);
     else act.push(sorted[i]);
   }
   for (var a = 0; a < act.length; a++) box.appendChild(makeOrderCard(act[a]));
@@ -355,75 +422,226 @@ function setCalMode(m) {
   document.getElementById('btnMonth').className = m === 'month' ? 'btn btn-primary' : 'btn btn-outline';
   renderCalendar();
 }
+function getMonday(offsetWeeks) {
+  var d = new Date();
+  var day = d.getDay();
+  var diff = d.getDate() - day + (day === 0 ? -6 : 1) + (offsetWeeks * 7);
+  return new Date(d.getFullYear(), d.getMonth(), diff);
+}
+
 function renderCalendar() {
   var view = document.getElementById('calendarView');
   view.innerHTML = '';
+  var today = getLocalDate();
+  var s = String.fromCharCode(47);
+
   if (calMode === 'week') {
+    var mon = getMonday(weekOffset);
+    var sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+    var navBar = el('div', 'cal-nav');
+    var prevBtn = el('button', 'btn btn-sm btn-outline', '◀');
+    prevBtn.onclick = function() { weekOffset--; renderCalendar(); };
+    var nextBtn = el('button', 'btn btn-sm btn-outline', '▶');
+    nextBtn.onclick = function() { weekOffset++; renderCalendar(); };
+    var lbl = el('span', '', mon.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}) + ' — ' + sun.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}));
+    lbl.onclick = function() { weekOffset = 0; renderCalendar(); };
+    navBar.appendChild(prevBtn);
+    navBar.appendChild(lbl);
+    navBar.appendChild(nextBtn);
+    view.appendChild(navBar);
+
     for (var i = 0; i < 7; i++) {
-      var d = new Date();
-      d.setDate(d.getDate() + i);
+      var d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
       var ds = getLocalDate(d);
-      var wrap = el('div');
-      wrap.style.marginBottom = '12px';
-      wrap.appendChild(el('strong', '', d.toLocaleDateString('ru-RU', {weekday:'short',day:'numeric',month:'short'})));
-      var found = false;
+      var dayItems = [];
       for (var j = 0; j < DB.orders.length; j++) {
         var o = DB.orders[j];
-        if (o.visit_date === ds) {
-          found = true;
-          var c = getClient(o.client_id);
-          var card = el('div', 'card ' + (o.status === 'Закрыта' ? 'status-closed' : 'status-visit'));
-          var row = el('div');
-          row.style.display = 'flex';
-          row.style.justifyContent = 'space-between';
-          row.style.alignItems = 'center';
-          row.style.gap = '6px';
-          var left = el('div');
-          left.style.flex = '1';
-          left.onclick = (function(oid){ return function(){ openOrderForm(oid); }; })(o.id);
-          left.appendChild(el('div', 'card-title', (o.visit_time || 'Время?') + ' | ' + o.device + ' (' + c.name + ')'));
-          left.appendChild(el('div', 'card-sub', o.address || c.address));
-          var icons = el('div');
-          icons.style.display = 'flex';
-          icons.style.gap = '6px';
-          var tel = el('a', 'icon-btn', '📞');
-          tel.href = 'tel:' + c.phone;
-          var navA = el('a', 'icon-btn', '🧭');
-          var s = String.fromCharCode(47);
-navA.href = 'https:' + s + s + '2gis.ru' + s + 'search' + s + encodeURIComponent(o.address || c.address);
-          navA.target = '_blank';
-          icons.appendChild(tel);
-          icons.appendChild(navA);
-          row.appendChild(left);
-          row.appendChild(icons);
-          card.appendChild(row);
-          wrap.appendChild(card);
-        }
+        if (o.visit_date === ds && o.status !== 'Удалено') dayItems.push(o);
       }
-      if (!found) wrap.appendChild(el('div', 'card-sub', 'Нет выездов'));
-      view.appendChild(wrap);
+      var isExp = !!openDays[ds];
+      var box = el('div', 'day-box' + (ds === today ? ' is-today' : ''));
+      var head = el('div', 'day-head');
+      var titleStr = d.toLocaleDateString('ru-RU', {weekday:'short',day:'numeric',month:'short'}) + (dayItems.length ? ' (' + dayItems.length + ')' : '');
+      var leftH = el('span', '', (isExp ? '▼ ' : '▶ ') + titleStr);
+      leftH.style.flex = '1';
+      leftH.onclick = (function(dateStr){ return function(){ openDays[dateStr] = !openDays[dateStr]; renderCalendar(); }; })(ds);
+
+      var addBtn = el('button', 'btn btn-sm btn-outline', '+');
+      addBtn.style.padding = '2px 10px';
+      addBtn.onclick = (function(dateStr){ return function(e){ e.stopPropagation(); openEventModal(dateStr, null); }; })(ds);
+      head.appendChild(leftH);
+      head.appendChild(addBtn);
+      box.appendChild(head);
+
+      if (isExp) {
+        var body = el('div', 'day-body');
+        if (!dayItems.length) {
+          body.appendChild(el('div', 'card-sub', 'Нет выездов и планов'));
+        } else {
+          for (var k = 0; k < dayItems.length; k++) {
+            var it = dayItems[k];
+            if (it.status === 'Событие') {
+              var evCard = el('div', 'card status-event');
+              evCard.style.marginBottom = '6px';
+              evCard.onclick = (function(evObj){ return function(){ openEventModal(evObj.visit_date, evObj); }; })(it);
+              evCard.appendChild(el('div', 'card-title', (it.visit_time ? it.visit_time + ' | ' : '') + it.device));
+              body.appendChild(evCard);
+            } else {
+              var c = getClient(it.client_id);
+              var card = el('div', 'card ' + (it.status === 'Закрыта' ? 'status-closed' : 'status-visit'));
+              card.style.marginBottom = '6px';
+              var row = el('div');
+              row.style.display = 'flex';
+              row.style.justifyContent = 'space-between';
+              row.style.alignItems = 'center';
+              row.style.gap = '6px';
+              var left = el('div');
+              left.style.flex = '1';
+              left.onclick = (function(oid){ return function(){ openOrderForm(oid); }; })(it.id);
+              left.appendChild(el('div', 'card-title', (it.visit_time || 'Время?') + ' | ' + it.device + ' (' + c.name + ')'));
+              left.appendChild(el('div', 'card-sub', it.address || c.address));
+              var icons = el('div');
+              icons.style.display = 'flex';
+              icons.style.gap = '6px';
+              var tel = el('a', 'icon-btn', '📞');
+              tel.href = 'tel:' + c.phone;
+              var navA = el('a', 'icon-btn', '🧭');
+              navA.href = 'https:' + s + s + '2gis.ru' + s + 'search' + s + encodeURIComponent(it.address || c.address);
+              navA.target = '_blank';
+              icons.appendChild(tel);
+              icons.appendChild(navA);
+              row.appendChild(left);
+              row.appendChild(icons);
+              card.appendChild(row);
+              body.appendChild(card);
+            }
+          }
+        }
+        box.appendChild(body);
+      }
+      view.appendChild(box);
     }
   } else {
-    var now = new Date();
-    var y = now.getFullYear(), m = now.getMonth();
-    var days = new Date(y, m + 1, 0).getDate();
+    var base = new Date();
+    var target = new Date(base.getFullYear(), base.getMonth() + monthOffset, 1);
+    var y = target.getFullYear(), m = target.getMonth();
+    var mNav = el('div', 'cal-nav');
+    var mPrev = el('button', 'btn btn-sm btn-outline', '◀');
+    mPrev.onclick = function() { monthOffset--; renderCalendar(); };
+    var mNext = el('button', 'btn btn-sm btn-outline', '▶');
+    mNext.onclick = function() { monthOffset++; renderCalendar(); };
+    var mTitle = target.toLocaleDateString('ru-RU', {month:'long', year:'numeric'});
+    mTitle = mTitle.charAt(0).toUpperCase() + mTitle.slice(1);
+    var mLbl = el('span', '', mTitle);
+    mLbl.onclick = function() { monthOffset = 0; renderCalendar(); };
+    mNav.appendChild(mPrev);
+    mNav.appendChild(mLbl);
+    mNav.appendChild(mNext);
+    view.appendChild(mNav);
+
     var grid = el('div', 'month-grid');
+    ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(function(w){ grid.appendChild(el('div', 'month-wd', w)); });
+    var firstWd = target.getDay();
+    var pad = firstWd === 0 ? 6 : firstWd - 1;
+    for (var p = 0; p < pad; p++) grid.appendChild(el('div', 'month-cell empty'));
+
+    var days = new Date(y, m + 1, 0).getDate();
     for (var day = 1; day <= days; day++) {
       var ds2 = y + '-' + String(m+1).padStart(2,'0') + '-' + String(day).padStart(2,'0');
       var cnt = 0;
-      for (var k = 0; k < DB.orders.length; k++) {
-        if (DB.orders[k].visit_date === ds2 && DB.orders[k].status !== 'Закрыта') cnt++;
+      for (var x = 0; x < DB.orders.length; x++) {
+        if (DB.orders[x].visit_date === ds2 && DB.orders[x].status !== 'Закрыта' && DB.orders[x].status !== 'Удалено') cnt++;
       }
-      grid.appendChild(el('div', 'month-cell' + (cnt ? ' has-orders' : ''), day + (cnt ? ' (' + cnt + ')' : '')));
+      var cell = el('div', 'month-cell' + (cnt ? ' has-orders' : '') + (ds2 === today ? ' is-today' : ''), day + (cnt ? ' (' + cnt + ')' : ''));
+      cell.onclick = (function(dateStr){ return function(){
+        var diffDays = Math.round((new Date(dateStr) - getMonday(0)) / 86400000);
+        weekOffset = Math.floor(diffDays / 7);
+        openDays[dateStr] = true;
+        setCalMode('week');
+      }; })(ds2);
+      grid.appendChild(cell);
     }
     view.appendChild(grid);
   }
   var un = document.getElementById('unassignedList');
   un.innerHTML = '';
   for (var u = 0; u < DB.orders.length; u++) {
-    if (!DB.orders[u].visit_date && DB.orders[u].status !== 'Закрыта') un.appendChild(makeOrderCard(DB.orders[u]));
+    var uo = DB.orders[u];
+    if (!uo.visit_date && uo.status !== 'Закрыта' && uo.status !== 'Событие' && uo.status !== 'Удалено') un.appendChild(makeOrderCard(uo));
   }
 }
+
+function openEventModal(dateStr, evObj) {
+  document.getElementById('evModalTitle').textContent = evObj ? 'Редактировать план' : 'Новый план / событие';
+  document.getElementById('ev_id').value = evObj ? evObj.id : '';
+  document.getElementById('ev_title').value = evObj ? evObj.device : '';
+  document.getElementById('ev_date').value = evObj ? evObj.visit_date : (dateStr || getLocalDate());
+  document.getElementById('ev_time').value = evObj ? evObj.visit_time : '';
+  document.getElementById('ev_del_btn').style.display = evObj ? 'inline-block' : 'none';
+  document.getElementById('eventModal').style.display = 'flex';
+}
+
+function closeEventModal() {
+  document.getElementById('eventModal').style.display = 'none';
+}
+
+function sendEventPayload(orderObj) {
+  var url = setApiUrl(false);
+  if (!url) return;
+  closeEventModal();
+  document.getElementById('loader').style.display = 'flex';
+  document.getElementById('loaderText').textContent = 'Сохранение...';
+  fetch(url, {
+    method: 'POST',
+    body: JSON.stringify({ client: { id: 'EVENT', name: 'План', phone: '', address: '' }, order: orderObj, items: [] })
+  })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.error) throw new Error(data.error);
+      DB = data;
+      document.getElementById('loader').style.display = 'none';
+      refreshAll();
+    })
+    .catch(function(e) {
+      document.getElementById('loaderText').textContent = 'Ошибка: ' + e.message;
+      setTimeout(function(){ document.getElementById('loader').style.display = 'none'; }, 3000);
+    });
+}
+
+function saveEvent() {
+  var title = document.getElementById('ev_title').value.trim();
+  if (!title) return;
+  var dt = document.getElementById('ev_date').value;
+  if (dt) openDays[dt] = true;
+  sendEventPayload({
+    id: document.getElementById('ev_id').value,
+    device: title,
+    address: '',
+    status: 'Событие',
+    visit_date: dt,
+    visit_time: document.getElementById('ev_time').value.trim(),
+    comment: '',
+    total_client: 0,
+    total_outsource: 0
+  });
+}
+
+function deleteEvent() {
+  var id = document.getElementById('ev_id').value;
+  if (!id) return;
+  sendEventPayload({
+    id: id,
+    device: '',
+    address: '',
+    status: 'Удалено',
+    visit_date: '',
+    visit_time: '',
+    comment: '',
+    total_client: 0,
+    total_outsource: 0
+  });
+}
+
 
 function renderSearch() {
   var q = document.getElementById('searchInput').value.toLowerCase().trim();
@@ -432,6 +650,7 @@ function renderSearch() {
   if (!q) return;
   for (var i = 0; i < DB.orders.length; i++) {
     var o = DB.orders[i];
+    if (o.status === 'Событие' || o.status === 'Удалено') continue;
     var c = getClient(o.client_id);
     var itStr = '';
     for (var j = 0; j < DB.items.length; j++) {
